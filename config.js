@@ -1,18 +1,18 @@
 /* Live Map configuration / Konfiguration der Live-Karte.
  *
  * EN: Point PLAYERS_URL at your own backend to show real players on the map.
- *     The default (./players.example.json) ships a handful of fictional demo
- *     players so the map works out of the box, with no server required.
+ *     Leave it empty on the public page. players.example.json is only a
+ *     fictional sample for an embed that sets the address itself.
  * DE: PLAYERS_URL zeigt auf deinen eigenen Server, wenn du echte Spieler auf
- *     der Karte zeigen willst. Der Standardwert (./players.example.json)
- *     liefert ein paar erfundene Demo-Spieler, damit die Karte ohne eigenen
- *     Server sofort läuft.
+ *     der Karte zeigen willst. Auf der öffentlichen Seite bleibt es leer.
+ *     players.example.json ist nur ein erfundenes Beispiel für eine Einbettung,
+ *     die die Adresse selbst setzt.
  *
  * See / siehe: docs/PLAYERS_API.md
  */
 window.LIVEMAP_CONFIG = {
   // URL (relative or absolute) that returns the players JSON described in docs/PLAYERS_API.md.
-  PLAYERS_URL: './players.example.json',
+  PLAYERS_URL: '',
 
   // Optional extra HTTP headers for the PLAYERS_URL request, e.g. an API credential.
   // Example: { "Authorization": "Bearer <your-secret-value>" }

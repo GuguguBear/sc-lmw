@@ -219,8 +219,10 @@ let ST_PL_OTHER={on:false, off:false};
 (function(){ try{ const s=JSON.parse(localStorage.getItem(ST_PL_OTHER_KEY)||'null'); if(s&&typeof s==='object'){ ST_PL_OTHER.on=!!s.on; ST_PL_OTHER.off=!!s.off; } }catch(e){} })();
 function savePlOther(){ try{ localStorage.setItem(ST_PL_OTHER_KEY, JSON.stringify({on:!!ST_PL_OTHER.on, off:!!ST_PL_OTHER.off})); }catch(e){} }
 function stOtherFaded(sys, online){ if(!ST_VIEW||!sys||sys===ST_VIEW) return false; return online? !ST_PL_OTHER.on : !ST_PL_OTHER.off; }
-async function stLoadPlayers(){ try{ const cfg=window.LIVEMAP_CONFIG||{};
-    const r=await fetch(cfg.PLAYERS_URL||pathOf('players.example.json'),{headers:cfg.PLAYERS_HEADERS||{},cache:'no-store'});
+async function stLoadPlayers(){ const cfg=window.LIVEMAP_CONFIG||{};
+  if(!cfg.PLAYERS_URL){ ST_PL=[]; ST_PL_ERR=''; const sig='[]'; const ch=sig!==ST_PL_SIG; ST_PL_SIG=sig; return ch; }
+  try{
+    const r=await fetch(cfg.PLAYERS_URL,{headers:cfg.PLAYERS_HEADERS||{},cache:'no-store'});
     if(!r.ok) throw new Error(r.status);
     const d=await r.json(); ST_PL=d.players||[]; ST_PL_ERR=''; }catch(e){ ST_PL_ERR='Spielerdaten gerade nicht erreichbar.'; if(!ST_PL) ST_PL=[]; }
   const sig=JSON.stringify(ST_PL.map(p=>[p.id,p.online,p.starfix,p.game,p.code,p.location,p.ship,p.card])); const ch=sig!==ST_PL_SIG; ST_PL_SIG=sig; return ch; }
@@ -2495,7 +2497,7 @@ function mount(el, opts){
   BASE=String(opts.base||BASE||'./'); if(BASE.slice(-1)!=='/') BASE+='/';
   if(SC.setHoloBase) SC.setHoloBase(BASE);
   window.LIVEMAP_CONFIG=window.LIVEMAP_CONFIG||{};
-  if(opts.playersUrl) window.LIVEMAP_CONFIG.PLAYERS_URL=opts.playersUrl;
+  if(typeof opts.playersUrl==='string') window.LIVEMAP_CONFIG.PLAYERS_URL=opts.playersUrl;
   else if(!window.LIVEMAP_CONFIG.PLAYERS_URL) window.LIVEMAP_CONFIG.PLAYERS_URL=pathOf('players.example.json');
   if(opts.playersHeaders) window.LIVEMAP_CONFIG.PLAYERS_HEADERS=opts.playersHeaders;
   if(opts.pollMs!=null) window.LIVEMAP_CONFIG.PLAYERS_POLL_MS=opts.pollMs;

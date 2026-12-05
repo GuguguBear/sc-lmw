@@ -552,7 +552,7 @@
       '<ul><li>'+esc(ti('home.know_1'))+'</li><li>'+esc(ti('home.know_2'))+'</li><li>'+esc(ti('home.know_3'))+'</li></ul>'+
       '<p class="st-home-links">'+
         '<a href="https://github.com/GuguguBear/sc-lmw/blob/master/companion/README.md" target="_blank" rel="noopener">'+esc(ti('starfix.src_read'))+'</a>'+
-        '<a href="https://github.com/GuguguBear/sc-lmw/releases/tag/starfix-1.0.14" target="_blank" rel="noopener">'+esc(ti('starfix.src_rel'))+'</a>'+
+        '<a href="https://github.com/GuguguBear/sc-lmw/releases/tag/starfix-1.0.17" target="_blank" rel="noopener">'+esc(ti('starfix.src_rel'))+'</a>'+
         '<a href="https://github.com/GuguguBear/sc-lmw/blob/master/companion/app.py" target="_blank" rel="noopener">'+esc(ti('starfix.src_app'))+'</a>'+
       '</p>';
   }
@@ -2104,7 +2104,7 @@
     try{ localStorage.removeItem(CODE); }catch(e){}
     window.__stRouteOn = false;
     var cfg = window.LIVEMAP_CONFIG || {};
-    cfg.PLAYERS_URL = './players.example.json';
+    cfg.PLAYERS_URL = '';
     cfg.PLAYERS_HEADERS = {};
     if(window.__stCtl && window.__stCtl.showRoute) window.__stCtl.showRoute([]);
     if(typeof window.__stReloadPlayers==='function') window.__stReloadPlayers();
