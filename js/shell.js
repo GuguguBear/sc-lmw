@@ -11,11 +11,17 @@
   function nameFor(){
     var w = window.innerWidth || 0;
     var h = window.innerHeight || 0;
-    var mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    var anyFine = window.matchMedia('(any-pointer: fine)').matches;
-    var anyHover = window.matchMedia('(any-hover: hover)').matches;
-    if(mouse || (anyFine && anyHover)) return 'desk';
-    return Math.min(w, h) >= 700 ? 'slab' : 'hand';
+    var shortSide = Math.min(w, h);
+    var points = navigator.maxTouchPoints || 0;
+    var coarse = false;
+    var ua = navigator.userAgent || '';
+    try{ coarse = window.matchMedia('(pointer: coarse), (any-pointer: coarse)').matches; }catch(e){}
+    var ipad = navigator.platform === 'MacIntel' && points > 1;
+    var phone = /iPhone|iPod|Windows Phone|webOS|BlackBerry|Opera Mini|IEMobile/i.test(ua) || /Android.+Mobile/i.test(ua);
+    var tablet = /iPad|Tablet|PlayBook|Silk/i.test(ua) || ipad || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+    if(phone || (coarse && shortSide < 520)) return 'hand';
+    if(tablet || (coarse && shortSide < 1200)) return shortSide < 600 ? 'hand' : 'slab';
+    return 'desk';
   }
 
   function apply(){
@@ -108,6 +114,9 @@
       if(icons[i].style.bottom) icons[i].style.bottom = '';
     }
     placeLift(root, nodes, chosen);
+    var bar = root.querySelector('.st-top');
+    var chrome = bar && bar.getBoundingClientRect ? bar.getBoundingClientRect().height : 0;
+    root.style.setProperty('--st-chrome', Math.max(44, Math.ceil(chrome)) + 'px');
   }
 
   window.sclmwShell = function(){ return document.documentElement.getAttribute('data-sclmw-shell') || apply(); };

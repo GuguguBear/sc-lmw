@@ -1,10 +1,12 @@
-/* Phones and tablets. Every rule is gated on data-sclmw-shell, so a mouse or
-   trackpad keeps css/starmap.css exactly as it is. A new floating window is
-   picked up when it has st-dock: shell.js makes one st-front and parks the
-   others as st-hold. Do not add a fresh @media block for each new panel.
-   Handy und Tablet. Jede Regel haengt an data-sclmw-shell, damit Maus und
-   Trackpad css/starmap.css unveraendert lassen. Ein neues schwebendes Fenster
-   mit st-dock wird von shell.js als st-front oder st-hold eingeordnet. */
+/* Phones and tablets. Every rule is gated on data-sclmw-shell, so a mouse
+   stays on css/starmap.css. shell.js marks one st-front sheet and parks the
+   rest as st-hold. Phones stack sheets on the map. Tablets keep a right column. */
+
+html[data-sclmw-shell="hand"],
+html[data-sclmw-shell="slab"]{
+  --hand-pad:max(8px, env(safe-area-inset-left));
+  --hand-pad-r:max(8px, env(safe-area-inset-right));
+}
 
 html[data-sclmw-shell="hand"] .sc-lmw .st-compass,
 html[data-sclmw-shell="slab"] .sc-lmw .st-compass,
@@ -13,38 +15,54 @@ html[data-sclmw-shell="slab"] .sc-lmw .st-hint,
 html[data-sclmw-shell="hand"] .sc-lmw .st-room-edge,
 html[data-sclmw-shell="slab"] .sc-lmw .st-room-edge{display:none}
 
-html[data-sclmw-shell="hand"] .sc-lmw .st-top,
-html[data-sclmw-shell="slab"] .sc-lmw .st-top{z-index:30}
+html[data-sclmw-shell="hand"] .sc-lmw,
+html[data-sclmw-shell="slab"] .sc-lmw{
+  top:env(safe-area-inset-top);
+  right:env(safe-area-inset-right);
+  bottom:0;
+  left:env(safe-area-inset-left);
+  width:auto;
+  height:auto;
+}
 
+/* ---- map chrome: one hairline bar, rows scroll instead of wrapping off screen ---- */
 html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-top,
-html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-top{top:0;left:0;right:0;gap:4px}
-
+html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-top{
+  top:0;left:0;right:0;z-index:30;gap:0;
+  background:var(--sclmw-bg, #0c0e12);
+  border-bottom:1px solid var(--sclmw-line2);
+}
 html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-top-row,
 html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-top-row{
-  flex-wrap:wrap;height:auto;min-height:44px;gap:6px;align-items:stretch
+  flex-wrap:nowrap;align-items:stretch;gap:0;height:auto;min-height:44px;overflow-x:auto;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch
 }
+html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-top-row::-webkit-scrollbar,
+html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-top-row::-webkit-scrollbar{display:none}
 
 html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-sys,
-html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-sys,
-html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-sbox,
-html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-sbox,
-html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-zoom,
-html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-zoom,
-html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-crumb,
-html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-crumb{
-  height:auto;min-height:44px;max-height:none;align-self:stretch
+html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-sys{
+  flex:0 0 auto;height:auto;min-height:44px;padding:0
 }
-
 html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-sbox,
 html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-sbox{
-  flex:1 1 100%;width:auto;min-width:0;max-width:none
+  flex:1 1 160px;width:auto;min-width:140px;max-width:none;height:auto;min-height:44px
 }
-
+html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-zoom,
+html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-zoom{
+  flex:0 0 auto;width:auto;height:auto;min-height:44px;padding:0 2px
+}
+html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-crumb,
+html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-crumb{
+  flex:0 1 auto;max-width:42vw;height:auto;min-height:44px;padding:0 8px
+}
 html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-cats,
 html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-cats,
 html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-tabs,
-html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-tabs{
-  flex:1 1 100%;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch
+html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-tabs,
+html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-tools,
+html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-tools{
+  flex:0 0 auto;min-width:0;width:auto;flex-wrap:nowrap;overflow:visible
 }
 
 html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-sys button,
@@ -61,7 +79,6 @@ html[data-sclmw-shell="hand"] .sc-lmw .st-gate button:not(.st-room-link),
 html[data-sclmw-shell="slab"] .sc-lmw .st-gate button:not(.st-room-link){
   min-height:44px;height:auto;max-height:none
 }
-
 html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-tabs button.st-sq,
 html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-tabs button.st-sq,
 html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-zoom .st-pause,
@@ -71,8 +88,6 @@ html[data-sclmw-shell="slab"] .sc-lmw.st-explore .st-top-row>.stx{
   position:static;width:44px;min-width:44px;height:44px;min-height:44px;max-height:none;flex:0 0 44px;padding:0
 }
 
-html[data-sclmw-shell="hand"] .sc-lmw .st-sbox input,
-html[data-sclmw-shell="slab"] .sc-lmw .st-sbox input,
 html[data-sclmw-shell="hand"] .sc-lmw input,
 html[data-sclmw-shell="slab"] .sc-lmw input,
 html[data-sclmw-shell="hand"] .sc-lmw textarea,
@@ -87,20 +102,35 @@ html[data-sclmw-shell="slab"] .sc-lmw .st-top>.st-res{
   left:0;right:0;top:100%;width:auto;max-height:min(50dvh, 420px)
 }
 
+/* ---- phone: sheets sit on the map, above the fan bar ---- */
 html[data-sclmw-shell="hand"] .sc-lmw .st-hold,
-html[data-sclmw-shell="slab"] .sc-lmw .st-hold{
-  position:absolute;left:8px;right:8px;top:auto;width:auto;height:auto;min-width:0;min-height:0;max-height:none;
-  bottom:calc(var(--dock-lift, 0px) + var(--sclmw-bottom-gap, 0px));
-  z-index:24;overflow:hidden;margin:0
+html[data-sclmw-shell="hand"] .sc-lmw .st-front{
+  position:absolute;left:var(--hand-pad);right:var(--hand-pad-r);top:auto;width:auto;
+  height:auto;min-width:0;min-height:0;margin:0;border-radius:0;
+  bottom:calc(var(--dock-lift, 0px) + var(--sclmw-bottom-gap, 0px))
 }
+html[data-sclmw-shell="hand"] .sc-lmw .st-hold{z-index:24;max-height:44px;overflow:hidden}
+html[data-sclmw-shell="hand"] .sc-lmw .st-front{
+  z-index:26;
+  max-height:min(62dvh, calc(100dvh - var(--st-chrome, 88px) - var(--dock-lift, 0px) - var(--sclmw-bottom-gap, 0px) - 8px))
+}
+html[data-sclmw-shell="hand"] .sc-lmw .st-side.st-hold,
+html[data-sclmw-shell="hand"] .sc-lmw .st-plaza.st-hold{max-height:44px}
 
-html[data-sclmw-shell="hand"] .sc-lmw .st-front,
+/* ---- tablet: a right column, the map stays visible ---- */
+html[data-sclmw-shell="slab"] .sc-lmw .st-hold,
 html[data-sclmw-shell="slab"] .sc-lmw .st-front{
-  position:absolute;left:8px;right:8px;top:auto;width:auto;height:auto;min-width:0;min-height:0;
+  position:absolute;left:auto;right:var(--hand-pad-r);top:calc(var(--st-chrome, 48px) + 8px);
+  width:min(420px, 42vw);min-width:280px;height:auto;margin:0;border-radius:0
+}
+html[data-sclmw-shell="slab"] .sc-lmw .st-hold{
+  z-index:24;max-height:48px;overflow:hidden;
   bottom:calc(var(--dock-lift, 0px) + var(--sclmw-bottom-gap, 0px));
-  max-height:calc(100vh - var(--st-chrome, 96px) - var(--dock-lift, 0px) - var(--sclmw-bottom-gap, 0px) - 12px);
-  max-height:calc(100dvh - var(--st-chrome, 96px) - var(--dock-lift, 0px) - var(--sclmw-bottom-gap, 0px) - 12px);
-  z-index:26;margin:0
+  top:auto
+}
+html[data-sclmw-shell="slab"] .sc-lmw .st-front{
+  z-index:26;bottom:calc(var(--dock-lift, 0px) + var(--sclmw-bottom-gap, 0px));
+  max-height:none
 }
 
 html[data-sclmw-shell="hand"] .sc-lmw .st-hold .st-room-body,
@@ -118,40 +148,57 @@ html[data-sclmw-shell="slab"] .sc-lmw .st-hold .st-hist-lead,
 html[data-sclmw-shell="hand"] .sc-lmw .st-hold .st-hist-play,
 html[data-sclmw-shell="slab"] .sc-lmw .st-hold .st-hist-play{display:none}
 
-html[data-sclmw-shell="hand"] .sc-lmw .st-side.st-hold,
-html[data-sclmw-shell="slab"] .sc-lmw .st-side.st-hold,
-html[data-sclmw-shell="hand"] .sc-lmw .st-plaza.st-hold,
-html[data-sclmw-shell="slab"] .sc-lmw .st-plaza.st-hold{max-height:44px}
-
 html[data-sclmw-shell="hand"] .sc-lmw .st-room:not(.st-crew):not(.st-sheet-open) .st-room-body,
 html[data-sclmw-shell="slab"] .sc-lmw .st-room:not(.st-crew):not(.st-sheet-open) .st-room-body{display:none}
 
-html[data-sclmw-shell="hand"] .sc-lmw.is-plaza-page .st-plaza,
-html[data-sclmw-shell="slab"] .sc-lmw.is-plaza-page .st-plaza{
-  left:0;right:0;top:0;bottom:var(--sclmw-bottom-gap, 0px);width:auto;height:auto;max-height:none
-}
-
 html[data-sclmw-shell="hand"] .sc-lmw .st-float-ico,
 html[data-sclmw-shell="slab"] .sc-lmw .st-float-ico{
-  left:auto;top:auto;right:8px;bottom:calc(8px + var(--sclmw-bottom-gap, 0px));width:48px;height:48px;z-index:32
+  left:auto;top:auto;right:var(--hand-pad-r);
+  bottom:calc(8px + var(--sclmw-bottom-gap, 0px));
+  width:48px;height:48px;z-index:32
 }
-html[data-sclmw-shell="hand"] .sc-lmw .st-room-ico,
-html[data-sclmw-shell="slab"] .sc-lmw .st-room-ico{bottom:calc(64px + var(--sclmw-bottom-gap, 0px))}
-html[data-sclmw-shell="hand"] .sc-lmw .st-call-ico,
-html[data-sclmw-shell="slab"] .sc-lmw .st-call-ico{bottom:calc(120px + var(--sclmw-bottom-gap, 0px))}
+html[data-sclmw-shell="hand"] .sc-lmw .st-room-ico{bottom:calc(64px + var(--sclmw-bottom-gap, 0px))}
+html[data-sclmw-shell="hand"] .sc-lmw .st-call-ico{bottom:calc(120px + var(--sclmw-bottom-gap, 0px))}
+html[data-sclmw-shell="slab"] .sc-lmw .st-room-ico,
+html[data-sclmw-shell="slab"] .sc-lmw .st-call-ico{
+  right:calc(min(420px, 42vw) + 16px);
+  bottom:calc(8px + var(--sclmw-bottom-gap, 0px))
+}
+html[data-sclmw-shell="slab"] .sc-lmw .st-call-ico{bottom:calc(64px + var(--sclmw-bottom-gap, 0px))}
 
+/* ---- home ---- */
 html[data-sclmw-shell="hand"] .sc-lmw .st-gate,
 html[data-sclmw-shell="slab"] .sc-lmw .st-gate{
   justify-content:flex-start;align-items:stretch;overflow:auto;
   bottom:var(--sclmw-bottom-gap, 0px);
-  padding:12px 16px calc(var(--sclmw-bottom-gap, 32px) + 16px)
+  padding:12px var(--hand-pad-r) calc(16px + var(--sclmw-bottom-gap, 0px)) var(--hand-pad)
 }
 html[data-sclmw-shell="hand"] .sc-lmw .st-home,
-html[data-sclmw-shell="slab"] .sc-lmw .st-home,
-html[data-sclmw-shell="hand"] .sc-lmw .st-home-narrow,
-html[data-sclmw-shell="slab"] .sc-lmw .st-home-narrow{
-  display:grid;grid-template-columns:1fr;grid-template-rows:none;width:100%;height:auto;max-height:none;overflow:visible;
+html[data-sclmw-shell="hand"] .sc-lmw .st-home-narrow{
+  display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;min-width:0;height:auto;max-height:none;overflow:visible;
+  border:1px solid var(--sclmw-line2);background:var(--sclmw-panel);box-sizing:border-box;
   backdrop-filter:none;-webkit-backdrop-filter:none
+}
+html[data-sclmw-shell="slab"] .sc-lmw .st-home,
+html[data-sclmw-shell="slab"] .sc-lmw .st-home-narrow{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  width:min(1100px,100%);max-width:100%;min-width:0;height:auto;max-height:none;overflow:visible;
+  border:1px solid var(--sclmw-line2);background:var(--sclmw-panel);box-sizing:border-box;
+  backdrop-filter:none;-webkit-backdrop-filter:none
+}
+html[data-sclmw-shell="hand"] .sc-lmw .st-home > *,
+html[data-sclmw-shell="slab"] .sc-lmw .st-home > *,
+html[data-sclmw-shell="hand"] .sc-lmw .st-home-hero,
+html[data-sclmw-shell="slab"] .sc-lmw .st-home-hero,
+html[data-sclmw-shell="hand"] .sc-lmw .st-home-card,
+html[data-sclmw-shell="slab"] .sc-lmw .st-home-card{
+  min-width:0;max-width:100%;box-sizing:border-box
+}
+html[data-sclmw-shell="hand"] .sc-lmw .st-home :is(p,h1,h2,li,a,span),
+html[data-sclmw-shell="slab"] .sc-lmw .st-home :is(p,h1,h2,li,a,span){overflow-wrap:anywhere}
+html[data-sclmw-shell="hand"] #fanNotice,
+html[data-sclmw-shell="slab"] #fanNotice{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;white-space:normal
 }
 html[data-sclmw-shell="hand"] .sc-lmw .st-home-card,
 html[data-sclmw-shell="slab"] .sc-lmw .st-home-card,
@@ -161,6 +208,11 @@ html[data-sclmw-shell="hand"] .sc-lmw .st-home-pub,
 html[data-sclmw-shell="slab"] .sc-lmw .st-home-pub{
   grid-column:1;grid-row:auto;height:auto;overflow:visible;max-height:none;min-height:0
 }
+html[data-sclmw-shell="slab"] .sc-lmw .st-home-join{grid-column:2;grid-row:1 / span 4}
+html[data-sclmw-shell="hand"] .sc-lmw .st-home h1,
+html[data-sclmw-shell="slab"] .sc-lmw .st-home h1{
+  font-size:clamp(12px, calc(22px * var(--sclmw-fs, 12) / 12), 28px)
+}
 
 html[data-sclmw-shell="hand"] .sc-lmw .st-ctrldlg,
 html[data-sclmw-shell="slab"] .sc-lmw .st-ctrldlg,
@@ -169,61 +221,88 @@ html[data-sclmw-shell="slab"] .sc-lmw .st-locdlg{align-items:flex-end;padding:8p
 html[data-sclmw-shell="hand"] .sc-lmw .st-ctrldlg-card,
 html[data-sclmw-shell="slab"] .sc-lmw .st-ctrldlg-card,
 html[data-sclmw-shell="hand"] .sc-lmw .st-locdlg-card,
-html[data-sclmw-shell="slab"] .sc-lmw .st-locdlg-card{width:100%;max-height:min(92dvh, 720px)}
+html[data-sclmw-shell="slab"] .sc-lmw .st-locdlg-card{width:100%;max-height:min(92dvh, 760px)}
+html[data-sclmw-shell="hand"] .sc-lmw .st-ctrl-name,
+html[data-sclmw-shell="slab"] .sc-lmw .st-ctrl-name,
+html[data-sclmw-shell="hand"] .sc-lmw .st-ctrl-slide span,
+html[data-sclmw-shell="slab"] .sc-lmw .st-ctrl-slide span{flex-basis:auto;min-width:0}
+html[data-sclmw-shell="hand"] .sc-lmw .st-ctrl-row,
+html[data-sclmw-shell="slab"] .sc-lmw .st-ctrl-row{flex-wrap:wrap}
 html[data-sclmw-shell="hand"] .sc-lmw .st-ctrldlg-x,
 html[data-sclmw-shell="slab"] .sc-lmw .st-ctrldlg-x,
 html[data-sclmw-shell="hand"] .sc-lmw .st-locdlg button,
-html[data-sclmw-shell="slab"] .sc-lmw .st-locdlg button{min-height:44px;height:auto}
+html[data-sclmw-shell="slab"] .sc-lmw .st-locdlg button{min-height:44px;height:auto;width:44px}
 
+/* ---- plaza ---- */
+html[data-sclmw-shell="hand"] .sc-lmw.is-plaza-page .st-plaza,
+html[data-sclmw-shell="slab"] .sc-lmw.is-plaza-page .st-plaza{
+  left:0;right:0;top:0;bottom:var(--sclmw-bottom-gap, 0px);width:auto;height:auto;max-height:none;transform:none
+}
+html[data-sclmw-shell="hand"] .sc-lmw .st-plaza-head,
+html[data-sclmw-shell="slab"] .sc-lmw .st-plaza-head{flex-wrap:wrap}
+html[data-sclmw-shell="hand"] .sc-lmw .st-plaza-tabs,
+html[data-sclmw-shell="slab"] .sc-lmw .st-plaza-tabs{
+  flex:1 1 100%;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none
+}
+html[data-sclmw-shell="hand"] .sc-lmw .st-plaza-hall,
+html[data-sclmw-shell="hand"] .sc-lmw .st-plaza-board{flex-direction:column}
+html[data-sclmw-shell="hand"] .sc-lmw .st-plaza-people{width:auto;flex-basis:auto;max-height:34%}
+html[data-sclmw-shell="hand"] .sc-lmw .st-post-form{width:auto;flex:0 1 auto;flex-basis:auto;max-height:46%}
+html[data-sclmw-shell="slab"] .sc-lmw .st-plaza-hall,
+html[data-sclmw-shell="slab"] .sc-lmw .st-plaza-board{flex-direction:row}
+html[data-sclmw-shell="slab"] .sc-lmw .st-plaza-people{width:min(240px,32%);flex:0 0 min(240px,32%);max-height:none}
+html[data-sclmw-shell="slab"] .sc-lmw .st-post-form{width:min(300px,34vw);flex:0 0 min(300px,34vw);max-height:100%}
+html[data-sclmw-shell="hand"] .sc-lmw .st-post,
+html[data-sclmw-shell="slab"] .sc-lmw .st-post{width:auto}
+html[data-sclmw-shell="hand"] .sc-lmw .st-chat-line{max-width:92%}
+html[data-sclmw-shell="hand"] .sc-lmw .st-plaza .st-dd-btn,
+html[data-sclmw-shell="slab"] .sc-lmw .st-plaza .st-dd-btn,
+html[data-sclmw-shell="hand"] .sc-lmw .st-plaza .st-dd-list button,
+html[data-sclmw-shell="slab"] .sc-lmw .st-plaza .st-dd-list button,
+html[data-sclmw-shell="hand"] .sc-lmw .st-chat-form button,
+html[data-sclmw-shell="slab"] .sc-lmw .st-chat-form button{min-height:44px;height:auto}
+
+html[data-sclmw-shell="hand"] .sc-lmw .st-alert,
+html[data-sclmw-shell="slab"] .sc-lmw .st-alert{padding:12px}
+html[data-sclmw-shell="hand"] .sc-lmw .st-alert.hold,
+html[data-sclmw-shell="slab"] .sc-lmw .st-alert.hold{
+  left:var(--hand-pad);right:var(--hand-pad-r);width:auto;transform:none;top:calc(var(--st-chrome, 48px) + 8px)
+}
+html[data-sclmw-shell="hand"] .sc-lmw .st-alert-acts,
+html[data-sclmw-shell="slab"] .sc-lmw .st-alert-acts{flex-wrap:wrap}
+html[data-sclmw-shell="hand"] .sc-lmw .st-alert-acts button,
+html[data-sclmw-shell="slab"] .sc-lmw .st-alert-acts button{flex:1 1 42%;min-height:44px}
+
+html[data-sclmw-shell="hand"] .sc-lmw .st-lbl,
+html[data-sclmw-shell="slab"] .sc-lmw .st-lbl{will-change:auto;filter:none}
 html[data-sclmw-shell="hand"] .sc-lmw .st-home-grid,
 html[data-sclmw-shell="slab"] .sc-lmw .st-home-grid,
-html[data-sclmw-shell="hand"] .sc-lmw .st-home-hero::after,
-html[data-sclmw-shell="slab"] .sc-lmw .st-home-hero::after,
 html[data-sclmw-shell="hand"] .sc-lmw .st-alert-haze,
 html[data-sclmw-shell="slab"] .sc-lmw .st-alert-haze,
 html[data-sclmw-shell="hand"] .sc-lmw .st-alert-grain,
 html[data-sclmw-shell="slab"] .sc-lmw .st-alert-grain,
-html[data-sclmw-shell="hand"] .sc-lmw .st-alert-bar,
-html[data-sclmw-shell="slab"] .sc-lmw .st-alert-bar,
-html[data-sclmw-shell="hand"] .sc-lmw .st-alert-plate .c,
-html[data-sclmw-shell="slab"] .sc-lmw .st-alert-plate .c,
-html[data-sclmw-shell="hand"] .sc-lmw .st-alert-en,
-html[data-sclmw-shell="slab"] .sc-lmw .st-alert-en,
-html[data-sclmw-shell="hand"] .sc-lmw .st-link.wait,
-html[data-sclmw-shell="slab"] .sc-lmw .st-link.wait,
-html[data-sclmw-shell="hand"] .sc-lmw .st-mk .sc-ico,
-html[data-sclmw-shell="slab"] .sc-lmw .st-mk .sc-ico,
-html[data-sclmw-shell="hand"] .sc-lmw .st-mk::after,
-html[data-sclmw-shell="slab"] .sc-lmw .st-mk::after,
-html[data-sclmw-shell="hand"] .sc-lmw .st-leader line,
-html[data-sclmw-shell="slab"] .sc-lmw .st-leader line,
 html[data-sclmw-shell="hand"] .sc-lmw .st-rally i,
-html[data-sclmw-shell="slab"] .sc-lmw .st-rally i,
-html[data-sclmw-shell="hand"] .sc-lmw .st-call-pip.on,
-html[data-sclmw-shell="slab"] .sc-lmw .st-call-pip.on,
-html[data-sclmw-shell="hand"] .sc-lmw .st-mate-row.st-kick-ask,
-html[data-sclmw-shell="slab"] .sc-lmw .st-mate-row.st-kick-ask{animation:none}
-
+html[data-sclmw-shell="slab"] .sc-lmw .st-rally i{animation:none}
 html[data-sclmw-shell="hand"] .sc-lmw .st-alert-haze,
 html[data-sclmw-shell="slab"] .sc-lmw .st-alert-haze,
 html[data-sclmw-shell="hand"] .sc-lmw .st-alert-grain,
 html[data-sclmw-shell="slab"] .sc-lmw .st-alert-grain{display:none}
-
 html[data-sclmw-shell="hand"] .sc-lmw .st-alert-plate,
 html[data-sclmw-shell="slab"] .sc-lmw .st-alert-plate{backdrop-filter:none;-webkit-backdrop-filter:none}
-
 html[data-sclmw-shell="hand"] .sc-lmw .st-mate-row.st-kick-ask,
-html[data-sclmw-shell="slab"] .sc-lmw .st-mate-row.st-kick-ask{background:rgba(255,45,85,.28)}
+html[data-sclmw-shell="slab"] .sc-lmw .st-mate-row.st-kick-ask{animation:none;background:rgba(255,45,85,.28)}
 
-html[data-sclmw-shell="hand"] .sc-lmw .st-lbl,
-html[data-sclmw-shell="slab"] .sc-lmw .st-lbl{will-change:auto;filter:none}
-
-html[data-sclmw-shell="hand"] .sc-lmw .st-leader line,
-html[data-sclmw-shell="slab"] .sc-lmw .st-leader line{filter:none}
-
+@media (max-width:520px){
+  html[data-sclmw-shell="slab"] .sc-lmw .st-home,
+  html[data-sclmw-shell="slab"] .sc-lmw .st-home-narrow{grid-template-columns:1fr}
+  html[data-sclmw-shell="slab"] .sc-lmw .st-home-join{grid-column:1;grid-row:auto}
+}
 @media (max-height:520px){
-  html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-top-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-sbox{flex:1 1 140px;min-width:120px}
-  html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-cats,
-  html[data-sclmw-shell="hand"] .sc-lmw.st-explore .st-tabs{flex:0 0 auto;width:auto}
+  html[data-sclmw-shell="hand"] .sc-lmw .st-front,
+  html[data-sclmw-shell="slab"] .sc-lmw .st-front{max-height:min(70dvh, calc(100dvh - var(--st-chrome, 48px) - var(--sclmw-bottom-gap, 0px) - 8px))}
+  html[data-sclmw-shell="hand"] .sc-lmw .st-gate,
+  html[data-sclmw-shell="slab"] .sc-lmw .st-gate{padding-top:8px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  html[data-sclmw-shell="hand"] .sc-lmw .st-front{max-height:min(78dvh, calc(100dvh - 52px - var(--sclmw-bottom-gap, 0px)))}
 }
