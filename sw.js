@@ -4,6 +4,7 @@ var CACHE = 'sclmw-pwa-2';
 var SHELL = [
   './',
   './index.html',
+  './hangar-sync.html',
   './manifest.webmanifest',
   './config.js',
   './favicon.ico',

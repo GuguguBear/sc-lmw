@@ -209,6 +209,7 @@ html[data-sclmw-shell="slab"] .sc-lmw .st-home-pub{
   grid-column:1;grid-row:auto;height:auto;overflow:visible;max-height:none;min-height:0
 }
 html[data-sclmw-shell="slab"] .sc-lmw .st-home-join{grid-column:2;grid-row:1 / span 4}
+html[data-sclmw-shell="slab"] .sc-lmw .st-home-hangar{grid-column:1 / -1}
 html[data-sclmw-shell="hand"] .sc-lmw .st-home h1,
 html[data-sclmw-shell="slab"] .sc-lmw .st-home h1{
   font-size:clamp(12px, calc(22px * var(--sclmw-fs, 12) / 12), 28px)

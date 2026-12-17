@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-sclmw-theme="compact">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e12">
+<meta name="color-scheme" content="dark">
+<title>StarIndex Hangar Sync</title>
+<link rel="stylesheet" href="./css/starmap.css">
+<style>
+  html,body{height:auto;min-height:100%;overflow:auto;background:#0c0e12;color:#e8eaef}
+  .sc-lmw{position:relative;height:auto;min-height:100%;overflow:visible}
+  .page{box-sizing:border-box;width:min(760px,100%);margin:0 auto;padding:28px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left))}
+  .page h1{margin:8px 0 12px;font-size:clamp(12px, calc(28px * var(--sclmw-fs, 12) / 12), 28px);line-height:1.2;font-weight:650}
+  .kicker{color:var(--sclmw-cyan,#8b95a8);font-size:clamp(12px, calc(12px * var(--sclmw-fs, 12) / 12), 28px);font-weight:650}
+  .page p,.page li{font-size:clamp(12px, calc(15px * var(--sclmw-fs, 12) / 12), 28px);line-height:1.55;color:#c5ccd6}
+  .page h1,.page h2{color:#e8eaef}
+  .page h2{margin:22px 0 8px;font-size:clamp(12px, calc(16px * var(--sclmw-fs, 12) / 12), 28px)}
+  .langs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .langs button{min-height:44px;padding:0 12px;border:1px solid #5c6778;background:transparent;color:inherit;font:inherit;font-size:clamp(12px, calc(14px * var(--sclmw-fs, 12) / 12), 28px);cursor:pointer}
+  .langs button.on{color:#12151a;background:#e8eaef;border-color:#e8eaef}
+  .go{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 16px;background:#e8eaef;color:#12151a;font-weight:700;text-decoration:none;font-size:clamp(12px, calc(15px * var(--sclmw-fs, 12) / 12), 28px)}
+  .back{display:inline-flex;align-items:center;min-height:44px;margin-right:12px;color:#8b95a8;font-size:clamp(12px, calc(14px * var(--sclmw-fs, 12) / 12), 28px)}
+  .note{color:#8b95a8}
+</style>
+</head>
+<body>
+<div class="sc-lmw" data-theme="compact">
+  <article class="page">
+    <div class="langs" id="langs"></div>
+    <div class="kicker">SC LMW</div>
+    <h1 data-i18n="hangar.title">StarIndex Hangar Sync</h1>
+    <p data-i18n="hangar.lead"></p>
+    <ul>
+      <li data-i18n="hangar.b1"></li>
+      <li data-i18n="hangar.b2"></li>
+      <li data-i18n="hangar.b3"></li>
+      <li data-i18n="hangar.b4"></li>
+      <li data-i18n="hangar.b5"></li>
+    </ul>
+    <p class="note" data-i18n="hangar.note"></p>
+    <p>
+      <a class="back" href="./" data-i18n="hangar.back">Back to the star map</a>
+      <a class="go" href="https://chromewebstore.google.com/detail/bhpjfjegdilenjfdbohlndgmflmkjjag?utm_source=item-share-cb" target="_blank" rel="noopener" data-i18n="hangar.cta">Open in the Chrome Web Store</a>
+    </p>
+  </article>
+</div>
+<script src="./config.js"></script>
+<script src="./js/i18n.js"></script>
+<script>
+(function(){
+  var i18n = window.SCLMW && window.SCLMW.i18n;
+  if(!i18n) return;
+  i18n.init({lang:(window.LIVEMAP_CONFIG||{}).LANG});
+  var names = {de:'Deutsch', en:'English', 'zh-Hans':'简体中文', 'zh-Hant':'繁體中文'};
+  var box = document.getElementById('langs');
+  function paint(){
+    document.documentElement.lang = i18n.lang || 'en';
+    document.title = i18n.t('hangar.title');
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      el.textContent = i18n.t(el.getAttribute('data-i18n'));
+    });
+    box.querySelectorAll('button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-lang') === i18n.lang);
+    });
+  }
+  i18n.langs.forEach(function(code){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('data-lang', code);
+    b.textContent = names[code] || code;
+    b.onclick = function(){ i18n.setLang(code); paint(); };
+    box.appendChild(b);
+  });
+  document.addEventListener('sclmw-lang', paint);
+  paint();
+})();
+</script>
+</body>
+</html>

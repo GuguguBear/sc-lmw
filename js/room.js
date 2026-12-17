@@ -710,6 +710,15 @@
         return '<div><dt>'+esc(ti(pair[0]))+'</dt><dd>'+esc(ti(pair[1]))+'</dd></div>';
       }).join('')+'</dl></div>';
   }
+  var HANGAR_URL = 'https://chromewebstore.google.com/detail/bhpjfjegdilenjfdbohlndgmflmkjjag?utm_source=item-share-cb';
+  function hangarHtml(){
+    return '<section class="st-home-card st-home-hangar"><h2>'+esc(ti('hangar.title'))+'</h2>'+
+      '<p>'+esc(ti('hangar.lead'))+'</p><ul>'+
+      ['hangar.b1','hangar.b2','hangar.b3','hangar.b4','hangar.b5'].map(function(k){ return '<li>'+esc(ti(k))+'</li>'; }).join('')+
+      '</ul><p class="st-room-dim">'+esc(ti('hangar.note'))+'</p>'+
+      '<p class="st-home-links"><a href="'+HANGAR_URL+'" target="_blank" rel="noopener">'+esc(ti('hangar.cta'))+'</a>'+
+      '<a href="./hangar-sync.html">'+esc(ti('hangar.more'))+'</a></p></section>';
+  }
   function rsiHtml(){
     var lang = (SC.i18n && SC.i18n.getLang) ? SC.i18n.getLang() : 'en';
     var local = lang==='en' ? '' : '<p>'+esc(ti('home.rsi_local'))+'</p>';
@@ -804,6 +813,7 @@
           '<h1>'+esc(t('title'))+'</h1><p>'+esc(ti('home.lead'))+'</p>'+(SC.fontControlHtml?SC.fontControlHtml():'')+'</header>'+
         rsiHtml()+
         '<section class="st-home-card" id="stHomeStarfix">'+starfixFactsHtml()+'</section>'+
+        hangarHtml()+
         '<section class="st-home-card st-home-join">'+
         '<p><button type="button" id="stPlazaHome" class="st-plaza-entry">'+esc(t('plaza'))+'</button></p>'+
         '<div class="st-home-tabs">'+

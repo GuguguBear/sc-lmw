@@ -629,6 +629,8 @@
 .sc-lmw .st-home-join{grid-column:2;grid-row:2;min-height:0;height:auto;overflow:visible}
 .sc-lmw .st-home-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .sc-lmw .st-gate .st-home-tabs button.on{color:var(--sclmw-bg);background:var(--sclmw-cyan);border-color:var(--sclmw-cyan)}
+.sc-lmw .st-home-hangar{grid-column:1 / -1;border-top:1px solid var(--sclmw-line)}
+.sc-lmw .st-home-hangar ul{margin:0 0 8px;padding-left:1.2em}
 .sc-lmw .st-home-pub{grid-column:1 / -1;grid-row:4;border-top:1px solid var(--sclmw-line)}
 .sc-lmw .st-home-pub .st-home-hist-list{max-height:min(72px, 12vh)}
 .sc-lmw .st-home-hist{margin-top:0}
