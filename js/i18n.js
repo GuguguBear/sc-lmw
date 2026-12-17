@@ -211,10 +211,10 @@
       'mine.cave':'Höhle ({material}{occ})',
       'mine.rock':'Fels','mine.sand':'Sand','mine.acidic':'Säure','mine.occupied_suffix':', bewohnt',
       // Diese vier Gruppennamen kommen schon UEBERSETZT (deutsch) aus den von scripts/*.py
-      // gebauten data/*.json (siehe GROUPS in scripts/stanton-build.py bzw. systems-build.py) --
+      // gebauten data/*.json (siehe GROUPS in scripts/systems-build.py) --
       // hier nur zurueck-/durchgereicht, damit die Karte im DE-Modus unveraendert bleibt.
       // These four group names already come TRANSLATED (German) out of the data/*.json built by
-      // scripts/*.py (see GROUPS in scripts/stanton-build.py / systems-build.py) -- just passed
+      // scripts/*.py (see GROUPS in scripts/systems-build.py) -- just passed
       // through here, so the map stays unchanged in DE mode.
       'mine.group.Schiffs-Mining':'Schiffs-Mining','mine.group.ROC-Mining':'ROC-Mining',
       'mine.group.Hand-Mining':'Hand-Mining','mine.group.Sammelbar':'Sammelbar',

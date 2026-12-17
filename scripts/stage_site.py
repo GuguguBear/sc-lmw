@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "site"
 BLOCK_DIR = {
     "language", ".cache", ".git", ".test", "__pycache__", "server", "companion",
-    "worker", "node_modules", "site", ".wrangler", ".github",
+    "worker", "node_modules", "site", ".wrangler", ".github", "delete_backup",
 }
 BLOCK_EXT = {".sqlite", ".ini", ".pyc", ".spec", ".map"}
 BLOCK_NAME = {"config.json", "package.json", "package-lock.json", "wrangler.jsonc"}

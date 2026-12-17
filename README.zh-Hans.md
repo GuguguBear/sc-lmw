@@ -152,7 +152,6 @@ js/history.js              本机的个人日志回放
 css/starmap.css            .sc-lmw 下的样式
 server/room_server.py      本站使用的房间接口
 companion/                 Starfix。见 companion/README.md
-scripts/deploy_pythonanywhere.py
 .github/workflows/deploy.yml
 .github/workflows/starfix-release.yml
 docs/PLAYERS_API.md

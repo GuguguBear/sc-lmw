@@ -154,7 +154,6 @@ js/history.js              eigene Log-Wiedergabe, auf diesem Rechner
 css/starmap.css            alles unter .sc-lmw
 server/room_server.py      Raum-API der Live-Website
 companion/                 Starfix. Siehe companion/README.md
-scripts/deploy_pythonanywhere.py
 .github/workflows/deploy.yml
 .github/workflows/starfix-release.yml
 docs/PLAYERS_API.md

@@ -154,7 +154,6 @@ js/history.js              personal log playback, on this computer
 css/starmap.css            everything under .sc-lmw
 server/room_server.py      room API used by the live site
 companion/                 Starfix. See companion/README.md
-scripts/deploy_pythonanywhere.py
 .github/workflows/deploy.yml
 .github/workflows/starfix-release.yml
 docs/PLAYERS_API.md
