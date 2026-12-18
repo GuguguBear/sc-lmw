@@ -13,7 +13,7 @@ The files in this folder are an optional add-on for the star map. The website do
 星图上有两种告诉队友你在哪的办法。
 
 - **手动。** 在星图上点开一个地点，再点「我在这里」。这一步只用网页，不需要本程序。
-- **自动。** 运行本目录里的程序。它读取你电脑上的 `Game.log`，找换区时游戏自己写下的那一行，把地点代码发给你已经确认过的房间。
+- **自动。** 运行本目录里的程序。它读取你电脑上的 `Game.log`，找换区时游戏自己写下的那一行，把地点代码发给你已经确认过的房间。窗口里还可以打开游戏自带的本机遥测：只连接 `127.0.0.1`，口令只留在这台电脑。对得上星图的地点才改用遥测，对不上就继续用日志。
 
 程序打开后是一个窗口，不会另外打开浏览器。星图房间面板里的「连到这台电脑」只把房间码和令牌发给本机 `127.0.0.1:8780`。窗口里会先问你确认，你点了确认，它才保存。窗口不显示令牌，也不用你填写。别的网站不能悄悄写进你的配置。
 
@@ -68,7 +68,7 @@ python companion/app.py
 There are two ways to tell the room where you are.
 
 - **By hand.** Open a place on the map and choose “I am here.” The website does that alone. This program is not required.
-- **From the log.** Run the program in this folder. It reads `Game.log` on your computer, looks for the zone-change line the game writes, and sends that place code to the room you confirmed.
+- **From the log.** Run the program in this folder. It reads `Game.log` on your computer, looks for the zone-change line the game writes, and sends that place code to the room you confirmed. The window can also read the game's telemetry on this computer. It connects only to `127.0.0.1`, and the passphrase stays here. A telemetry place is used only when it matches the map; otherwise the log remains the source.
 
 The program opens its own window. It does not open a browser. “Connect this computer” on the map sends the room code and token only to `127.0.0.1:8780` on this machine. The window asks you to confirm before it saves them. It never shows the token, and you never type it. Another website cannot store that token quietly.
 
@@ -123,7 +123,7 @@ They state that this software has no relationship with CIG, RSI, or their affili
 Es gibt zwei Wege, dem Raum zu sagen, wo du bist.
 
 - **Von Hand.** Öffne einen Ort auf der Karte und wähle „Ich bin hier“. Dafür reicht die Website. Dieses Programm brauchst du nicht.
-- **Aus dem Log.** Starte das Programm in diesem Ordner. Es liest `Game.log` auf deinem Computer, sucht die Zeile zum Zonenwechsel und sendet den Ortscode an den Raum, den du bestätigt hast.
+- **Aus dem Log.** Starte das Programm in diesem Ordner. Es liest `Game.log` auf deinem Computer, sucht die Zeile zum Zonenwechsel und sendet den Ortscode an den Raum, den du bestätigt hast. Das Fenster kann zusätzlich die Telemetrie des Spiels lesen. Sie verbindet sich nur mit `127.0.0.1`, und die Passphrase bleibt auf diesem Computer. Nur ein Ort, der auf der Karte steht, ersetzt den Logeintrag.
 
 Es öffnet ein eigenes Fenster und keinen Browser. „Diesen Computer verbinden“ schickt Raumcode und Token nur an `127.0.0.1:8780` auf diesem Rechner. Das Fenster fragt nach, bevor es speichert. Den Token zeigt es nicht an, und du tippst ihn nicht ein. Eine andere Website kann den Token nicht still ablegen.
 
@@ -178,7 +178,7 @@ Er sagt: Diese Software hat keine Beziehung zu CIG, RSI oder deren verbundenen U
 星圖上有兩種告訴隊友你在哪的辦法。
 
 - **手動。** 在星圖上點開一個地點，再點「我在這裡」。這一步只用網頁，不需要本程式。
-- **自動。** 執行本目錄裡的程式。它讀取你電腦上的 `Game.log`，找換區時遊戲自己寫下的那一行，把地點代碼發給你已經確認過的房間。
+- **自動。** 執行本目錄裡的程式。它讀取你電腦上的 `Game.log`，找換區時遊戲自己寫下的那一行，把地點代碼發給你已經確認過的房間。視窗裡還可以打開遊戲自帶的本機遙測：只連接 `127.0.0.1`，口令只留在這台電腦。對得上星圖的地點才改用遙測，對不上就繼續用日誌。
 
 程式打開後是一個視窗，不會另外打開瀏覽器。星圖房間面板裡的「連到這台電腦」只把房間碼和令牌發給本機 `127.0.0.1:8780`。視窗裡會先問你確認，你點了確認，它才保存。視窗不顯示令牌，也不用你填寫。別的網站不能悄悄寫進你的設定。
 

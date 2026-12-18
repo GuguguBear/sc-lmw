@@ -77,6 +77,14 @@ TEXT = {
         "pair": "星图要连上房间 {room}。确认后，这台电脑会把地点发过去。",
         "pair_yes": "确认连接", "pair_no": "取消",
         "log": "GAME.LOG", "browse": "浏览",
+        "tel": "遥测口令", "tel_on": "遥测开", "tel_off": "遥测关",
+        "tel_hint": "只连这台电脑。对上星图的地点才改位置。",
+        "tel_need": "填写游戏选项里的遥测口令",
+        "tel_wait": "正在连接 127.0.0.1",
+        "tel_live": "遥测已连接",
+        "tel_denied": "口令被拒绝",
+        "tel_closed": "游戏里的遥测没有开",
+        "tel_down": "遥测中断，会再试",
         "api": "星图地址", "room": "房间码", "token": "房间令牌",
         "lang": "语言", "look": "外观",
         "split": "分离", "dock": "收回", "pane.live": "状态",
@@ -171,6 +179,14 @@ TEXT = {
         "pair": "星圖要連上房間 {room}。確認後，這台電腦會把地點發過去。",
         "pair_yes": "確認連接", "pair_no": "取消",
         "log": "GAME.LOG", "browse": "瀏覽",
+        "tel": "遙測口令", "tel_on": "遙測開", "tel_off": "遙測關",
+        "tel_hint": "只連這台電腦。對上星圖的地點才改位置。",
+        "tel_need": "填寫遊戲選項裡的遙測口令",
+        "tel_wait": "正在連接 127.0.0.1",
+        "tel_live": "遙測已連接",
+        "tel_denied": "口令被拒絕",
+        "tel_closed": "遊戲裡的遙測沒有開",
+        "tel_down": "遙測中斷，會再試",
         "api": "星圖地址", "room": "房間碼", "token": "房間令牌",
         "lang": "語言", "look": "外觀",
         "split": "分離", "dock": "收回", "pane.live": "狀態",
@@ -265,6 +281,14 @@ TEXT = {
         "pair": "The map wants to connect room {room}. After you confirm, this computer sends places there.",
         "pair_yes": "Confirm", "pair_no": "Cancel",
         "log": "GAME.LOG", "browse": "Browse",
+        "tel": "Telemetry passphrase", "tel_on": "Telemetry on", "tel_off": "Telemetry off",
+        "tel_hint": "This computer only. A place updates when it matches the map.",
+        "tel_need": "Paste the telemetry passphrase from the game options",
+        "tel_wait": "Connecting to 127.0.0.1",
+        "tel_live": "Telemetry connected",
+        "tel_denied": "The game rejected the passphrase",
+        "tel_closed": "Game telemetry is off",
+        "tel_down": "Telemetry stopped. Retrying",
         "api": "Map address", "room": "Room code", "token": "Room token",
         "lang": "Language", "look": "Appearance",
         "split": "Split", "dock": "Dock", "pane.live": "Status",
@@ -359,6 +383,14 @@ TEXT = {
         "pair": "Die Karte will Raum {room} verbinden. Danach sendet dieser Computer die Orte dorthin.",
         "pair_yes": "Bestätigen", "pair_no": "Abbrechen",
         "log": "GAME.LOG", "browse": "Suchen",
+        "tel": "Telemetrie-Passphrase", "tel_on": "Telemetrie an", "tel_off": "Telemetrie aus",
+        "tel_hint": "Nur dieser Computer. Ein Ort wird ersetzt, wenn er auf der Karte steht.",
+        "tel_need": "Passphrase aus den Spieloptionen eintragen",
+        "tel_wait": "Verbinde mit 127.0.0.1",
+        "tel_live": "Telemetrie verbunden",
+        "tel_denied": "Passphrase abgelehnt",
+        "tel_closed": "Telemetrie im Spiel ist aus",
+        "tel_down": "Telemetrie unterbrochen. Neuer Versuch",
         "api": "Kartenadresse", "room": "Raumcode", "token": "Raumtoken",
         "lang": "Sprache", "look": "Aussehen",
         "split": "Trennen", "dock": "Zurück", "pane.live": "Status",
@@ -847,6 +879,19 @@ class Desktop:
         self.log.pack(side="left", fill="x", expand=True, ipady=4)
         self.browse = self._button(log_row, "浏览", self._browse)
         self.browse.pack(side="left", padx=(6, 0))
+
+        self.tel_label = tk.Label(card, text="遥测口令", font=FONT, anchor="w")
+        self.tel_label.pack(fill="x", pady=(8, 2))
+        self.tel_row = tk.Frame(card)
+        self.tel_row.pack(fill="x")
+        self.tel_pass = tk.Entry(self.tel_row, font=FONT, relief="flat", highlightthickness=1, borderwidth=0, show="*")
+        self.tel_pass.pack(side="left", fill="x", expand=True, ipady=4)
+        self.tel_pass.insert(0, self.core.CFG.get("telemetryPass") or "")
+        self.tel_pass.bind("<FocusOut>", lambda _event: self._save())
+        self.tel_btn = self._button(self.tel_row, "遥测关", self._toggle_tel)
+        self.tel_btn.pack(side="left", padx=(6, 0))
+        self.tel_hint = tk.Label(card, text="", font=FONT, anchor="w", justify="left", wraplength=490)
+        self.tel_hint.pack(fill="x", pady=(4, 0))
 
         self.manual = tk.Frame(card)
         self.api_label, self.api = self._field(self.manual, "星图地址")
@@ -2010,11 +2055,14 @@ class Desktop:
         self.pair_text.configure(bg=c["bg"], fg=c["ink"])
         self.pair_row.configure(bg=c["bg"])
         self.log_row.configure(bg=c["panel"])
+        self.tel_row.configure(bg=c["panel"])
+        self.tel_label.configure(bg=c["panel"], fg=c["accent"])
+        self.tel_hint.configure(bg=c["panel"], fg=c["muted"])
         self.lang_row.configure(bg=c["panel"])
         self.theme_row.configure(bg=c["panel"])
         self.actions.configure(bg=c["panel"])
         self.manual.configure(bg=c["panel"])
-        for entry in (self.log, self.api, self.room):
+        for entry in (self.log, self.tel_pass, self.api, self.room):
             entry.configure(
                 bg=c["bg"], fg=c["ink"], insertbackground=c["ink"],
                 highlightbackground=c["line"], highlightcolor=c["accent"],
@@ -2080,6 +2128,23 @@ class Desktop:
         elif not err and self.err.winfo_ismapped():
             self.err.pack_forget()
         self.watch.configure(text=tr(self.lang, "watch_stop" if state.get("running") else "watch"))
+        tel_on = bool(state.get("telemetryOn"))
+        self.tel_btn.configure(text=tr(self.lang, "tel_on" if tel_on else "tel_off"))
+        self.tel_btn._primary = tel_on
+        tone = self._colors()
+        if tel_on:
+            self.tel_btn.configure(bg=tone["accent"], fg=tone["on"])
+        else:
+            self.tel_btn.configure(bg=tone["bg"], fg=tone["ink"])
+        tel_key = {
+            "need": "tel_need",
+            "wait": "tel_wait",
+            "live": "tel_live",
+            "denied": "tel_denied",
+            "closed": "tel_closed",
+            "down": "tel_down",
+        }.get(state.get("telemetryStatus") or "", "tel_hint")
+        self.tel_hint.configure(text=tr(self.lang, tel_key))
         theme = state.get("theme") if state.get("theme") in THEMES else self.theme
         if theme != self.theme:
             self.theme = theme
@@ -2095,6 +2160,7 @@ class Desktop:
 
     def _save(self):
         self.core.apply_settings(self._gather())
+        self.core.set_telemetry(self.core.CFG.get("telemetry") == "1", self.tel_pass.get())
 
     def _pick_theme(self, key):
         self.theme = key
@@ -2119,6 +2185,7 @@ class Desktop:
         self.tos.configure(text=tr(self.lang, "tos"))
         self.log_label.configure(text=tr(self.lang, "log"))
         self.browse.configure(text=tr(self.lang, "browse"))
+        self.tel_label.configure(text=tr(self.lang, "tel"))
         self.api_label.configure(text=tr(self.lang, "api"))
         self.room_label.configure(text=tr(self.lang, "room"))
         self.lang_label.configure(text=tr(self.lang, "lang"))
@@ -2149,6 +2216,7 @@ class Desktop:
         width = event.width if event is not None else self.card.winfo_width()
         wrap = max(180, width - 8)
         self.linked.configure(wraplength=wrap)
+        self.tel_hint.configure(wraplength=wrap)
         self.pair_text.configure(wraplength=wrap)
         self.err.configure(wraplength=wrap)
         hint = self.trail_pane.winfo_width() if self.trail_pane._out else width
@@ -2285,6 +2353,12 @@ class Desktop:
         self.log.delete(0, "end")
         self.log.insert(0, path)
         self._save()
+
+    def _toggle_tel(self):
+        on = self.core.CFG.get("telemetry") != "1"
+        self.core.set_telemetry(on, self.tel_pass.get())
+        self._fill(self.core.public_state())
+        self._paint()
 
     def _toggle_watch(self):
         self._save()

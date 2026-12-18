@@ -1,8 +1,10 @@
 # Local place watcher for SC LMW.
 # Read companion/README.md before running this. The whole behavior is in this
-# file and desk.py. It tails one Game.log that you name, on this computer only,
-# and posts the place code to the room you confirm.
-# It does not attach to the game, read memory, sniff packets, or change game files.
+# file, desk.py, and telemetry.py. It tails one Game.log that you name, on this
+# computer only, and can also read the game's telemetry on 127.0.0.1:2942 when
+# you turn that on and paste the passphrase. It posts the place to the room you
+# confirm. It does not attach to the game, read memory, sniff packets, press
+# keys, or change game files.
 #
 #   Double-click Starfix.exe
 #   or: python companion/app.py
@@ -22,6 +24,7 @@ import urllib.request
 
 import desk
 import history
+import telemetry
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
@@ -224,6 +227,8 @@ def load_config():
         "logPath": default_log(),
         "theme": "compact",
         "lang": "",
+        "telemetry": "",
+        "telemetryPass": "",
     }
     existed = CONFIG.is_file()
     if existed:
@@ -250,8 +255,26 @@ STATE = {
     "offset": 0,
 }
 LOG_SIZE = {"n": None}
+LOG_PLACE = {"p": None}
 PENDING = None
 CFG = load_config()
+TEL = {
+    "status": "off",
+    "live": False,
+    "place": None,
+    "arm": None,
+    "crime": None,
+    "track": None,
+    "ship": "",
+    "travel": None,
+    "travel_own": False,
+    "fps": None,
+    "server": "",
+    "down": None,
+}
+TEL_MEM = {"rev": None, "title": "", "travel_own": False}
+TEL_GEN = 0
+PUBLISH = threading.Lock()
 
 
 def system_of(code, named=""):
@@ -429,10 +452,31 @@ def note_card(text):
             drop_contract(found.group("mid").lower())
 
 
-def card_payload():
+def tel_copy():
+    with LOCK:
+        if not TEL.get("live"):
+            return None
+        return {
+            "live": True,
+            "place": TEL.get("place"),
+            "arm": TEL.get("arm"),
+            "crime": TEL.get("crime"),
+            "track": TEL.get("track"),
+            "ship": TEL.get("ship") or "",
+            "travel_own": bool(TEL.get("travel_own")),
+            "travel": TEL.get("travel"),
+            "fps": TEL.get("fps"),
+            "server": TEL.get("server") or "",
+            "down": TEL.get("down"),
+        }
+
+
+def card_payload(tel=None):
     card = {}
-    if ARM is True or ARM is False:
-        card["arm"] = ARM
+    use = bool(tel and tel.get("live"))
+    arm = tel.get("arm") if use and isinstance(tel.get("arm"), bool) else ARM
+    if arm is True or arm is False:
+        card["arm"] = arm
     if WATCH is True or WATCH is False:
         card["watch"] = WATCH
     names = []
@@ -443,23 +487,35 @@ def card_payload():
             break
     if names:
         card["contracts"] = names
-    tracked = CONTRACTS.get(TRACK) or ""
+    if use and tel.get("track") is not None:
+        tracked = tel.get("track") or ""
+    else:
+        tracked = CONTRACTS.get(TRACK) or ""
     if tracked:
         card["track"] = tracked
     if BOARD is True or BOARD is False:
         card["board"] = BOARD
-    if isinstance(CRIME, int):
-        card["crime"] = CRIME
-    if isinstance(FPS, int):
-        card["fps"] = FPS
+    crime = CRIME
+    if use and isinstance(tel.get("crime"), int) and 0 <= tel.get("crime") <= 5:
+        crime = tel.get("crime")
+    if isinstance(crime, int):
+        card["crime"] = crime
+    fps = FPS
+    if use and isinstance(tel.get("fps"), int) and 1 <= tel.get("fps") <= 1000:
+        fps = tel.get("fps")
+    if isinstance(fps, int):
+        card["fps"] = fps
     if CRASH:
         card["crash"] = CRASH
     if KILLS:
         card["kills"] = KILLS
     if WRECKS:
         card["wrecks"] = WRECKS
-    if DOWN:
-        card["down"] = DOWN
+    down = DOWN
+    if use and tel.get("down") is not None:
+        down = tel.get("down") or ""
+    if down:
+        card["down"] = down
     return card or None
 
 
@@ -548,17 +604,26 @@ def jump_travel(found):
 
 
 def snapshot(place):
+    tel = tel_copy()
+    if tel and tel.get("place"):
+        place = tel["place"]
+    ship = (tel.get("ship") if tel else "") or SHIP
+    if tel and tel.get("travel_own"):
+        travel = dict(tel["travel"]) if tel.get("travel") else None
+    else:
+        travel = dict(TRAVEL) if TRAVEL else None
+    server = (tel.get("server") if tel else "") or SERVER
     out = {
         "code": (place or {}).get("code") or "",
         "location": (place or {}).get("location") or "",
         "system": (place or {}).get("system") or "",
-        "ship": SHIP,
+        "ship": ship,
         "gear": gear_list(),
-        "travel": dict(TRAVEL) if TRAVEL else None,
+        "travel": travel,
     }
-    if SERVER:
-        out["server"] = SERVER
-    card = card_payload()
+    if server:
+        out["server"] = server
+    card = card_payload(tel)
     if card:
         out["card"] = card
     return out
@@ -680,6 +745,8 @@ def public_state():
             "logExists": kind != "missing",
             "logKind": kind,
             "theme": CFG["theme"],
+            "telemetryOn": CFG.get("telemetry") == "1",
+            "telemetryStatus": TEL.get("status") or "off",
             "pendingRoom": PENDING["room"] if PENDING else "",
             "running": STATE["running"],
             "status": STATE["status"],
@@ -756,7 +823,9 @@ def beat_loop():
     while not QUIT.is_set():
         try:
             if CFG.get("room") and CFG.get("token"):
-                post_status(True, log_grew())
+                with LOCK:
+                    live = bool(TEL.get("live"))
+                post_status(True, log_grew() or live)
         except Exception:
             pass
         if QUIT.wait(30):
@@ -807,35 +876,44 @@ def worth_sending(payload):
     return bool(payload.get("code") or payload.get("location") or payload.get("card"))
 
 
-def consider(line, send):
+def emit(place, send):
     global LAST_SIG
-    history.note(line)
-    place = ingest(line)
-    with LOCK:
-        current = STATE.get("place") or {}
-    if place and (place.get("code") or place.get("location")):
-        base = place
-    elif current.get("code") or current.get("location"):
-        base = current
-    else:
-        base = None
-    payload = snapshot(base or {})
-    if not worth_sending(payload):
-        if not send:
+    with PUBLISH:
+        with LOCK:
+            remembered = LOG_PLACE.get("p") or {}
+        if place and (place.get("code") or place.get("location")):
+            base = place
+        elif remembered.get("code") or remembered.get("location"):
+            base = remembered
+        else:
+            base = None
+        payload = snapshot(base or {})
+        if not worth_sending(payload):
+            if not send:
+                with LOCK:
+                    STATE["place"] = payload
+            return None
+        sig = signature(payload)
+        if sig == LAST_SIG:
+            return payload
+        LAST_SIG = sig
+        if send:
+            post_place(payload, True)
+        else:
             with LOCK:
                 STATE["place"] = payload
-        return None
-    sig = signature(payload)
-    if sig == LAST_SIG:
+                STATE["error"] = ""
         return payload
-    LAST_SIG = sig
-    if send:
-        post_place(payload, True)
-    else:
+
+
+def consider(line, send):
+    history.note(line)
+    place = ingest(line)
+    if place and (place.get("code") or place.get("location")):
         with LOCK:
-            STATE["place"] = payload
-            STATE["error"] = ""
-    return payload
+            LOG_PLACE["p"] = place
+        return emit(place, send)
+    return emit(None, send)
 
 
 def scan_tail():
@@ -852,12 +930,11 @@ def scan_tail():
         place = ingest(line)
         if place and (place.get("code") or place.get("location")):
             found = place
-    payload = snapshot(found or {})
     with LOCK:
-        global LAST_SIG
+        LOG_PLACE["p"] = found
         STATE["offset"] = path.stat().st_size
-        STATE["place"] = payload
-        LAST_SIG = signature(payload)
+    payload = emit(found, False) or {}
+    with LOCK:
         mark = payload.get("code") or payload.get("location")
         if mark:
             STATE["error"] = ""
@@ -942,6 +1019,96 @@ def decline_pair():
         PENDING = None
 
 
+def note_view(view, gen):
+    if gen != TEL_GEN or STOP.is_set():
+        return
+    try:
+        overlay = telemetry.interpret(view, telemetry.place_index(ROOT), TEL_MEM)
+    except Exception:
+        return
+    with LOCK:
+        if gen != TEL_GEN:
+            return
+        actor = bool(view.get("actor"))
+        TEL["live"] = True
+        TEL["status"] = "live"
+        TEL["place"] = overlay.get("place") if actor else None
+        TEL["arm"] = overlay.get("arm") if "arm" in overlay else None
+        TEL["crime"] = overlay.get("crime") if "crime" in overlay else None
+        TEL["track"] = overlay.get("track") if "track" in overlay else None
+        TEL["ship"] = overlay.get("ship") or ""
+        if "travel_own" in overlay:
+            TEL["travel_own"] = bool(overlay.get("travel_own"))
+            TEL["travel"] = overlay.get("travel")
+        TEL["fps"] = overlay.get("fps") if "fps" in overlay else None
+        TEL["server"] = overlay.get("server") or ""
+        if "down" in overlay:
+            TEL["down"] = overlay.get("down") or ""
+    try:
+        emit(None, True)
+    except Exception as exc:
+        with LOCK:
+            STATE["error"] = str(exc)[:180]
+            STATE["status"] = "send failed"
+
+
+def on_tel_status(name, gen):
+    if gen != TEL_GEN:
+        return
+    with LOCK:
+        TEL["status"] = name
+        if name != "live":
+            TEL["live"] = False
+    if name == "live":
+        return
+    try:
+        emit(None, True)
+    except Exception as exc:
+        with LOCK:
+            STATE["error"] = str(exc)[:180]
+            STATE["status"] = "send failed"
+
+
+def restart_telemetry():
+    global TEL_GEN
+    with LOCK:
+        TEL_GEN += 1
+        gen = TEL_GEN
+        phrase = CFG.get("telemetryPass") or ""
+        enabled = CFG.get("telemetry") == "1"
+        running = bool(STATE.get("running"))
+        TEL["live"] = False
+        if enabled and running and not phrase:
+            TEL["status"] = "need"
+        elif not (enabled and running):
+            TEL["status"] = "off"
+        wanted = enabled and running and bool(phrase)
+    if not wanted:
+        return
+
+    def runner():
+        telemetry.run(
+            phrase,
+            lambda: gen != TEL_GEN or STOP.is_set() or QUIT.is_set(),
+            lambda view: note_view(view, gen),
+            lambda name: on_tel_status(name, gen),
+        )
+
+    threading.Thread(target=runner, daemon=True).start()
+
+
+def set_telemetry(on, phrase):
+    phrase = telemetry.clean_phrase(phrase)
+    with LOCK:
+        changed = (CFG.get("telemetry") == "1") != bool(on) or (CFG.get("telemetryPass") or "") != phrase
+        CFG["telemetry"] = "1" if on else ""
+        CFG["telemetryPass"] = phrase
+        if changed:
+            save_config(CFG)
+    if changed:
+        restart_telemetry()
+
+
 def set_running(on):
     global THREAD
     if on:
@@ -967,12 +1134,14 @@ def set_running(on):
                     STATE["status"] = "send failed"
         THREAD = threading.Thread(target=watch, daemon=True)
         THREAD.start()
+        restart_telemetry()
         return
     STOP.set()
     with LOCK:
         STATE["running"] = False
         STATE["status"] = "stopped"
         LOG_SIZE["n"] = None
+    restart_telemetry()
 
 
 def origin_allowed(origin):
@@ -2134,6 +2303,40 @@ if __name__ == "__main__":
             '<2026-01-03T06:02:00.000Z> Added notification "正在进入禁火区 - 禁止一切战斗行为:" [9] to queue.',
             trail,
         ) == []
+        telemetry.check()
+        saved_tel = dict(TEL)
+        saved_arm, saved_watch, saved_crime = ARM, WATCH, CRIME
+        TEL["live"] = True
+        TEL["place"] = {"code": "", "location": "Lorville", "system": "Stanton"}
+        TEL["arm"] = False
+        TEL["crime"] = 0
+        TEL["track"] = "Box job"
+        TEL["ship"] = "RSI Aurora"
+        TEL["travel_own"] = False
+        TEL["down"] = None
+        ARM = True
+        WATCH = True
+        CRIME = 3
+        shown = snapshot({"code": "LOG", "location": "LOG", "system": "Stanton"})
+        assert shown["location"] == "Lorville" and shown["ship"] == "RSI Aurora", shown
+        assert shown["card"]["arm"] is False and shown["card"]["watch"] is True, shown
+        assert shown["card"]["crime"] == 0 and shown["card"]["track"] == "Box job", shown
+        assert "PilotSecretHandle" not in json.dumps(shown)
+        TEL["place"] = None
+        kept_log = snapshot({"code": "RR_HUR_L1", "location": "HUR-L1", "system": "Stanton"})
+        assert kept_log["code"] == "RR_HUR_L1", kept_log
+        TEL.clear()
+        TEL.update(saved_tel)
+        TEL["live"] = False
+        ARM, WATCH, CRIME = saved_arm, saved_watch, saved_crime
+        planted = CFG.get("telemetryPass")
+        CFG["telemetryPass"] = "phrase-should-stay-local"
+        try:
+            leaked = json.dumps(public_state())
+            assert "phrase-should-stay-local" not in leaked
+            assert "telemetryPass" not in leaked
+        finally:
+            CFG["telemetryPass"] = planted
         assert packaged_app() is False
         assert choose_data_dir(True, r"C:\app", r"C:\Users\a\AppData\Local") == Path(r"C:\Users\a\AppData\Local\Starfix")
         assert choose_data_dir(False, r"C:\app", r"C:\Users\a\AppData\Local") == Path(r"C:\app")
