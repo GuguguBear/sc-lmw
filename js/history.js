@@ -90,7 +90,8 @@
   function root(){ return document.querySelector('.sc-lmw') || document.body; }
   function where(ev){
     if(ev.destKind === 'beacon') return t('beacon');
-    if(ev.dest) return ev.dest;
+    if(ev.dest && !/^\d+$/.test(ev.dest)) return ev.dest;
+    if(ev.code && !/^\d+$/.test(ev.code)) return ev.code;
     return t('somewhere');
   }
   function itemFace(raw){

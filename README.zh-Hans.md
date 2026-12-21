@@ -1,6 +1,6 @@
 # SC LMW – 星际公民星图
 
-**版本 1.1.0** · AGPL-3.0 · Starfix 1.0.17
+**版本 1.1.0** · AGPL-3.0 · Starfix 1.0.18
 
 [English](README.md) · [Deutsch](README.de.md) · **简体中文** · [繁體中文](README.zh-Hant.md)
 
@@ -51,7 +51,7 @@ Cloudflare 可能把静态文件留几个小时。2026 年 10 月 30 日查过�
 
 Starfix 读取这台电脑上的 `Game.log`。你确认之后，它把地点代码发到房间。它不进游戏进程，不读内存，不上传整份日志。运行源码之前先读 [companion/README.md](companion/README.md)。
 
-已发布的安装包：[Starfix 1.0.17](https://github.com/GuguguBear/sc-lmw/releases/tag/starfix-1.0.17)。程序拿 `companion/VERSION` 和名为 `starfix-X.Y.Z` 的 GitHub Release 比较。把 `companion/**` 或 [.github/workflows/starfix-release.yml](.github/workflows/starfix-release.yml) 推到 `master`，如果这个标签还不存在，就会打出 exe。[companion/write_version_info.py](companion/write_version_info.py) 用同一个版本号写 Windows 的版本信息。
+已发布的安装包：[Starfix 1.0.18](https://github.com/GuguguBear/sc-lmw/releases/tag/starfix-1.0.18)。程序拿 `companion/VERSION` 和名为 `starfix-X.Y.Z` 的 GitHub Release 比较。把 `companion/**` 或 [.github/workflows/starfix-release.yml](.github/workflows/starfix-release.yml) 推到 `master`，如果这个标签还不存在，就会打出 exe。[companion/write_version_info.py](companion/write_version_info.py) 用同一个版本号写 Windows 的版本信息。
 
 更新时，窗口用你已经选好的主题，显示箱子装进集装箱的进度。下载结束后，辅助程序把新文件盖到你刚才打开的那个文件上。Windows PowerShell 的 `Move-Item -Force` 换不掉已经存在的 exe，所以辅助程序用 `System.IO.File.Copy`。如果你打开的文件名叫 `Starfix 1.0.6.exe`，新文件会是 `Starfix 1.0.8.exe`，旧名字会去掉。文件名就是 `Starfix.exe` 的，继续用这个名字。
 

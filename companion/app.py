@@ -271,8 +271,10 @@ TEL = {
     "fps": None,
     "server": "",
     "down": None,
+    "vitals": {},
 }
 TEL_MEM = {"rev": None, "title": "", "travel_own": False}
+TEL_POST = {"at": 0.0, "fast": None}
 TEL_GEN = 0
 PUBLISH = threading.Lock()
 
@@ -468,7 +470,29 @@ def tel_copy():
             "fps": TEL.get("fps"),
             "server": TEL.get("server") or "",
             "down": TEL.get("down"),
+            "vitals": dict(TEL.get("vitals") or {}),
         }
+
+
+CARD_NUMS = (
+    ("hp", 0, 100), ("o2", 0, 100), ("spd", 0, 100000), ("alt", -10000, 10000000),
+    ("hdg", 0, 359), ("fuel", 0, 100), ("qfuel", 0, 100), ("shd", 0, 100),
+    ("hung", 0, 100), ("thirst", 0, 100), ("temp", -50, 80), ("hr", 0, 300),
+    ("grav", 0, 2000), ("press", 0, 1000), ("intox", 0, 3), ("etemp", -200, 400),
+    ("rad", 0, 100000), ("done", 0, 99), ("ctot", 0, 99), ("until", 1, 10**15),
+    ("vhp", 0, 100), ("sf", 0, 100), ("sb", 0, 100), ("sl", 0, 100), ("sr", 0, 100),
+    ("gf", 0, 500), ("ralt", -10000, 10000000), ("vs", -10000, 10000), ("boost", 0, 100),
+    ("dens", 0, 100000), ("flare", 0, 999), ("noise", 0, 999), ("ready", 0, 64),
+    ("guns_n", 0, 64), ("ping", 0, 5000), ("loss", 0, 100), ("sfps", 1, 1000),
+    ("vram", 0, 100000), ("vbud", 0, 100000), ("spool", 0, 100), ("cal", 0, 100),
+    ("eta", 0, 86400), ("left", 0, 10**12),
+)
+CARD_TEXT = (
+    "law", "guns", "obj", "loco", "role", "seat", "mode", "giver", "maker", "vtype",
+    "doors", "warn", "gear", "vtol", "fly", "pwr", "mm", "preset", "gs", "gmode",
+    "shardn", "qt",
+)
+CARD_FLAG = ("air", "gnd", "lights", "booston", "pause", "nv", "dead")
 
 
 def card_payload(tel=None):
@@ -493,8 +517,11 @@ def card_payload(tel=None):
         tracked = CONTRACTS.get(TRACK) or ""
     if tracked:
         card["track"] = tracked
-    if BOARD is True or BOARD is False:
-        card["board"] = BOARD
+    board = BOARD
+    if use and (tel.get("vitals") or {}).get("loco") in ("foot", "eva", "seat"):
+        board = (tel.get("vitals") or {}).get("loco") == "seat"
+    if board is True or board is False:
+        card["board"] = board
     crime = CRIME
     if use and isinstance(tel.get("crime"), int) and 0 <= tel.get("crime") <= 5:
         crime = tel.get("crime")
@@ -516,6 +543,18 @@ def card_payload(tel=None):
         down = tel.get("down") or ""
     if down:
         card["down"] = down
+    vitals = tel.get("vitals") if use and isinstance(tel.get("vitals"), dict) else {}
+    for key, lo, hi in CARD_NUMS:
+        num = vitals.get(key)
+        if isinstance(num, int) and not isinstance(num, bool) and lo <= num <= hi:
+            card[key] = num
+    for key in CARD_TEXT:
+        text = str(vitals.get(key) or "").strip()[:80]
+        if text:
+            card[key] = text
+    for key in CARD_FLAG:
+        if isinstance(vitals.get(key), bool):
+            card[key] = vitals[key]
     return card or None
 
 
@@ -598,6 +637,8 @@ def jump_travel(found):
     dest, _kind, code = history.destination(token)
     label = dest or ""
     raw = code or ""
+    if label.isdigit() or raw.isdigit():
+        return None
     if not label and not raw:
         return None
     return {"mode": "jump", "from": start, "to": label or raw, "to_raw": raw}
@@ -825,7 +866,15 @@ def beat_loop():
             if CFG.get("room") and CFG.get("token"):
                 with LOCK:
                     live = bool(TEL.get("live"))
-                post_status(True, log_grew() or live)
+                    known = "play" in TEL
+                    play = bool(TEL.get("play"))
+                # log_grew takes LOCK itself. Calling it while this thread
+                # already holds LOCK deadlocks the window on the next public_state.
+                if live and known:
+                    playing = play
+                else:
+                    playing = log_grew() or live
+                post_status(True, playing)
         except Exception:
             pass
         if QUIT.wait(30):
@@ -876,7 +925,38 @@ def worth_sending(payload):
     return bool(payload.get("code") or payload.get("location") or payload.get("card"))
 
 
-def emit(place, send):
+def tel_fast(payload):
+    card = payload.get("card") or {}
+    return (
+        payload.get("code"),
+        payload.get("location"),
+        payload.get("system"),
+        payload.get("ship"),
+        payload.get("travel"),
+        card.get("arm"),
+        card.get("watch"),
+        card.get("crime"),
+        card.get("track"),
+        card.get("board"),
+        card.get("down"),
+        card.get("law"),
+        card.get("obj"),
+        card.get("guns"),
+        card.get("contracts"),
+    )
+
+
+def tel_room_due(payload):
+    fast = tel_fast(payload)
+    now = time.time()
+    if fast != TEL_POST["fast"] or now - TEL_POST["at"] >= 1.0:
+        TEL_POST["fast"] = fast
+        TEL_POST["at"] = now
+        return True
+    return False
+
+
+def emit(place, send, hold=False):
     global LAST_SIG
     with PUBLISH:
         with LOCK:
@@ -894,14 +974,21 @@ def emit(place, send):
                     STATE["place"] = payload
             return None
         sig = signature(payload)
+        with LOCK:
+            STATE["place"] = payload
         if sig == LAST_SIG:
+            return payload
+        if send and hold and not tel_room_due(payload):
             return payload
         LAST_SIG = sig
         if send:
-            post_place(payload, True)
+            playing = True
+            with LOCK:
+                if TEL.get("live") and "play" in TEL:
+                    playing = bool(TEL.get("play"))
+            post_place(payload, playing)
         else:
             with LOCK:
-                STATE["place"] = payload
                 STATE["error"] = ""
         return payload
 
@@ -968,6 +1055,7 @@ def watch():
                     line = handle.readline()
                     if not line:
                         if path.stat().st_size < handle.tell():
+                            history.LIVE["saw_legacy"] = ""
                             break
                         STOP.wait(1)
                         continue
@@ -1019,6 +1107,16 @@ def decline_pair():
         PENDING = None
 
 
+def note_tel_events(events):
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+    rows = []
+    for kind in events:
+        if kind in ("seat", "unseat", "dead", "spawn", "respawn"):
+            rows.append(history.event(stamp, kind))
+    if rows:
+        history.remember(rows)
+
+
 def note_view(view, gen):
     if gen != TEL_GEN or STOP.is_set():
         return
@@ -1044,8 +1142,13 @@ def note_view(view, gen):
         TEL["server"] = overlay.get("server") or ""
         if "down" in overlay:
             TEL["down"] = overlay.get("down") or ""
+        TEL["vitals"] = overlay.get("vitals") or {}
+        TEL["play"] = (overlay.get("vitals") or {}).get("gs") == "play"
+        events = list(overlay.get("ev") or [])
+    if events:
+        note_tel_events(events)
     try:
-        emit(None, True)
+        emit(None, True, hold=True)
     except Exception as exc:
         with LOCK:
             STATE["error"] = str(exc)[:180]
@@ -1059,6 +1162,7 @@ def on_tel_status(name, gen):
         TEL["status"] = name
         if name != "live":
             TEL["live"] = False
+            TEL["vitals"] = {}
     if name == "live":
         return
     try:
@@ -1078,6 +1182,7 @@ def restart_telemetry():
         enabled = CFG.get("telemetry") == "1"
         running = bool(STATE.get("running"))
         TEL["live"] = False
+        TEL["vitals"] = {}
         if enabled and running and not phrase:
             TEL["status"] = "need"
         elif not (enabled and running):
@@ -2143,6 +2248,31 @@ if __name__ == "__main__":
         jump = next(row for row in jumped if row["kind"] == "jump")
         assert jump["start"] == "赫 HUR L3" and jump["code"] == "RR_HUR_L4" and jump["dest"] == "HUR-L4"
         assert jump["ship"] == "Aegis Idris-M"
+        nearby = history.new_state()
+        history.parse(
+            "<2026-12-19T09:54:22.053Z> CRUS_Starfighter_Ion_1001918034778|"
+            "CSCItemNavigation::CalculateRoute|Projected Start Location is 尼克斯 I (Nyx I) "
+            "for route to destination 990892384965",
+            nearby,
+        )
+        assert nearby["ship"] == "Crusader Starfighter Ion", nearby
+        assert history.parse(
+            "<2026-12-19T09:22:33.520Z> ANVL_Carrack_1001605733765|"
+            "CSCItemNavigation::PostInitialize|FinalStop=-1",
+            nearby,
+        ) == []
+        assert nearby["ship"] == "Crusader Starfighter Ion", nearby
+        assert history.parse(
+            "<2026-12-19T09:52:44.726Z> DRAK_Golem_BTALA_1001951813020|"
+            "CSCItemNavigation::OnQuantumDriveArrived|Quantum Drive has arrived at final destination",
+            nearby,
+        ) == []
+        left = history.parse(
+            "<2026-12-19T09:57:11.938Z> CVehicleMovementBase::ClearDriver: Local client node "
+            "[204767762817] releasing control token for 'CRUS_Starfighter_Ion_1001918034778'",
+            nearby,
+        )
+        assert left and left[-1]["kind"] == "unseat", left
         beacon = history.parse(
             "<2026-10-26T00:22:00.000Z> AEGS_Idris_M_903672034572|CSCItemNavigation::CalculateRoute|"
             "Projected Start Location is 赫 HUR L5 for pilot to destination MISSION_QT_Quantum_Beacon_ShortRange_Salvage_1",
@@ -2165,6 +2295,47 @@ if __name__ == "__main__":
         )
         rough_jump = next(row for row in rough if row["kind"] == "jump")
         assert rough_jump["dest"] == "" and rough_jump["start"] == "赫 HUR L1"
+        numbered = history.new_state()
+        history.parse(
+            "<2026-12-19T11:49:47.109Z> Planet 'nyx1' (entity 990834575174) first update",
+            numbered,
+        )
+        history.parse(
+            "<2026-12-19T11:49:55.696Z> Paired with NavPoint: MISSION_QT_Bounty_Beacon_989833725596[989833725596]",
+            numbered,
+        )
+        planet_jump = history.parse(
+            "<2026-12-19T12:00:20.871Z> CSCItemNavigation::CalculateRoute|"
+            "Projected Start Location is 尼克斯 for route to destination 990834575174",
+            numbered,
+        )
+        assert planet_jump and planet_jump[0]["dest"] == "Nyx I", planet_jump
+        beacon_jump = history.parse(
+            "<2026-12-19T11:51:29.442Z> CSCItemNavigation::CalculateRoute|"
+            "Projected Start Location is 尼克斯 I (Nyx I) for route to destination 989833725596",
+            numbered,
+        )
+        assert beacon_jump and beacon_jump[0]["destKind"] == "beacon" and not str(beacon_jump[0]["dest"]).isdigit(), beacon_jump
+        late = history.new_state()
+        pending = history.parse(
+            "<2026-12-19T12:00:37.273Z> CSCItemNavigation::CalculateRoute|"
+            "Projected Start Location is 尼克斯 I (Nyx I) for route to destination 990892384965",
+            late,
+        )
+        assert pending and pending[0]["dest"] == "990892384965", pending
+        history.parse(
+            "<2026-12-19T12:01:53.127Z> Harvestable Slot Host "
+            "[location_ht_a_extraction_m_hubremote_001 (Spooner's Operations)][990892384965] has sucessfully found metadata",
+            late,
+        )
+        assert late["marks"]["990892384965"][0] == "Spooner's Operations", late["marks"]
+        unknown = history.parse(
+            "<2026-12-19T12:02:00.000Z> CSCItemNavigation::CalculateRoute|"
+            "Projected Start Location is 尼克斯 I (Nyx I) for route to destination 990836946323",
+            late,
+        )
+        assert unknown and unknown[0]["dest"] == "990836946323", unknown
+        assert history.destination("990836946323", late["marks"]) == ("", "raw", "")
         mission = history.parse(
             '<2026-10-26T00:21:00.000Z> Notification "新任务：返回 赫-L1 绿色林地站:" , Action: Next',
             trail,
@@ -2178,6 +2349,16 @@ if __name__ == "__main__":
             "<2026-10-26T00:18:39.366Z> Legacy login success",
             trail,
         )[0]["kind"] == "online"
+        joined = history.new_state()
+        assert history.parse(
+            "<2026-12-19T09:11:23.457Z> <Join PU> shard[pub_test]",
+            joined,
+        )[0]["kind"] == "online"
+        history.parse("<2026-12-13T15:32:19.429Z> Legacy login success", joined)
+        assert history.parse(
+            "<2026-12-13T15:32:45.210Z> <Join PU> shard[pub_test]",
+            joined,
+        ) == []
         failed = history.parse(
             "<2026-10-31T07:09:33.113Z> <EndMission> Ending mission for player. "
             "MissionId[501fb222-f563-4a62-9d75-45ffe5191d85] CompletionType[Fail]",
@@ -2284,6 +2465,15 @@ if __name__ == "__main__":
             {"t": "2026-11-20T12:00:00.000Z", "kind": "online"},
         ])
         assert len(same) == 1 and same[0]["sessions"][0]["start"] < same[0]["sessions"][1]["start"]
+        crossed = history.group_days([
+            {"t": "2026-12-13T02:00:00.000Z", "kind": "online"},
+            {"t": "2026-12-13T03:00:00.000Z", "kind": "place", "code": "RR_HUR_L1"},
+            {"t": "2026-12-19T02:00:00.000Z", "kind": "place", "code": "Nyx"},
+        ])
+        assert [day["day"] for day in crossed] == [
+            history.local_day("2026-12-19T02:00:00.000Z"),
+            history.local_day("2026-12-13T02:00:00.000Z"),
+        ], crossed
         rated = history.parse(
             '<2026-01-03T05:00:00.000Z> Added notification "犯罪等级 2" [9] to queue.',
             trail,
@@ -2321,6 +2511,10 @@ if __name__ == "__main__":
         assert shown["location"] == "Lorville" and shown["ship"] == "RSI Aurora", shown
         assert shown["card"]["arm"] is False and shown["card"]["watch"] is True, shown
         assert shown["card"]["crime"] == 0 and shown["card"]["track"] == "Box job", shown
+        TEL["vitals"] = {"hp": 82, "o2": 91, "spd": 120, "alt": 1500, "hdg": 90, "fuel": 50, "qfuel": 25, "shd": 80, "law": "UEE", "guns": "CF-227 Badger", "obj": "Deliver the box"}
+        shown = snapshot({"code": "LOG", "location": "LOG", "system": "Stanton"})
+        assert shown["card"]["hp"] == 82 and shown["card"]["spd"] == 120 and shown["card"]["obj"] == "Deliver the box", shown
+        assert shown["card"]["law"] == "UEE" and shown["card"]["guns"] == "CF-227 Badger", shown
         assert "PilotSecretHandle" not in json.dumps(shown)
         TEL["place"] = None
         kept_log = snapshot({"code": "RR_HUR_L1", "location": "HUR-L1", "system": "Stanton"})

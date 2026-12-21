@@ -41,6 +41,7 @@ THEME_NAMES = (
     ("scifi", "科幻"),
 )
 FONT = ("Microsoft YaHei UI", 9)
+FONT_FLAG = ("Microsoft YaHei UI", 11, "bold")
 # Rows the session list can narrow to. Each set is a kind the log reader stores.
 TRAIL_FILTERS = (
     ("all", None),
@@ -91,6 +92,12 @@ TEXT = {
         "theme.classic": "经典", "theme.compact": "紧凑", "theme.practical": "实用", "theme.chassis": "机壳", "theme.scifi": "科幻",
         "watch": "开始监视", "watch_stop": "停止监视", "scan": "读最近地点",
         "place_none": "还没有地点", "quit": "退出", "back": "后台运行",
+        "live.hp": "血量", "live.o2": "氧气", "live.spd": "速度", "live.alt": "高度", "live.hdg": "航向",
+        "live.fuel": "燃料", "live.qfuel": "量子燃料", "live.shd": "护盾", "live.law": "管辖区", "live.obj": "当前目标",
+        "live.loco.foot": "步行", "live.loco.eva": "EVA", "live.loco.seat": "入座",
+        "live.role.pilot": "驾驶", "live.role.gunner": "炮手", "live.role.crew": "乘员",
+        "live.eta": "到达", "live.left": "剩余",
+        "kind.seat": "进入座位", "kind.dead": "死亡", "kind.spawn": "出现在世界上", "kind.respawn": "重生",
         "tray_show": "打开窗口", "tray_tip": "Starfix 在后台。左键打开窗口，右键可以操作。",
         "file_title": "选择 Game.log", "file_log": "日志", "file_all": "全部",
         "log_ok": "日志状态：正常", "log_missing": "日志状态：故障", "log_empty": "日志状态：空内容",
@@ -193,6 +200,12 @@ TEXT = {
         "theme.classic": "經典", "theme.compact": "緊湊", "theme.practical": "實用", "theme.chassis": "機殼", "theme.scifi": "科幻",
         "watch": "開始監視", "watch_stop": "停止監視", "scan": "讀最近地點",
         "place_none": "還沒有地點", "quit": "退出", "back": "背景執行",
+        "live.hp": "血量", "live.o2": "氧氣", "live.spd": "速度", "live.alt": "高度", "live.hdg": "航向",
+        "live.fuel": "燃料", "live.qfuel": "量子燃料", "live.shd": "護盾", "live.law": "管轄區", "live.obj": "目前目標",
+        "live.loco.foot": "步行", "live.loco.eva": "EVA", "live.loco.seat": "入座",
+        "live.role.pilot": "駕駛", "live.role.gunner": "砲手", "live.role.crew": "乘員",
+        "live.eta": "到達", "live.left": "剩餘",
+        "kind.seat": "進入座位", "kind.dead": "死亡", "kind.spawn": "出現在世界上", "kind.respawn": "重生",
         "tray_show": "打開視窗", "tray_tip": "Starfix 在背景。左鍵打開視窗，右鍵可以操作。",
         "file_title": "選擇 Game.log", "file_log": "日誌", "file_all": "全部",
         "log_ok": "日誌狀態：正常", "log_missing": "日誌狀態：故障", "log_empty": "日誌狀態：空內容",
@@ -295,6 +308,12 @@ TEXT = {
         "theme.classic": "Classic", "theme.compact": "Compact", "theme.practical": "Practical", "theme.chassis": "Chassis", "theme.scifi": "Sci-fi",
         "watch": "Start watch", "watch_stop": "Stop watch", "scan": "Latest place",
         "place_none": "No place yet", "quit": "Quit", "back": "Background",
+        "live.hp": "Health", "live.o2": "Oxygen", "live.spd": "Speed", "live.alt": "Altitude", "live.hdg": "Heading",
+        "live.fuel": "Fuel", "live.qfuel": "Quantum fuel", "live.shd": "Shields", "live.law": "Jurisdiction", "live.obj": "Objective",
+        "live.loco.foot": "On foot", "live.loco.eva": "EVA", "live.loco.seat": "Seated",
+        "live.role.pilot": "Pilot", "live.role.gunner": "Gunner", "live.role.crew": "Crew",
+        "live.eta": "Arrival", "live.left": "Left",
+        "kind.seat": "Entered a seat", "kind.dead": "Died", "kind.spawn": "Spawned", "kind.respawn": "Respawned",
         "tray_show": "Show window", "tray_tip": "Starfix is in the background. Left click opens the window. Right click opens the menu.",
         "file_title": "Choose Game.log", "file_log": "Log", "file_all": "All",
         "log_ok": "Log status: ok", "log_missing": "Log status: missing", "log_empty": "Log status: empty",
@@ -397,6 +416,12 @@ TEXT = {
         "theme.classic": "Klassisch", "theme.compact": "Kompakt", "theme.practical": "Praktisch", "theme.chassis": "Gehäuse", "theme.scifi": "Science-Fiction",
         "watch": "Überwachen", "watch_stop": "Stoppen", "scan": "Letzten Ort",
         "place_none": "Noch kein Ort", "quit": "Beenden", "back": "Hintergrund",
+        "live.hp": "Leben", "live.o2": "Sauerstoff", "live.spd": "Tempo", "live.alt": "Höhe", "live.hdg": "Kurs",
+        "live.fuel": "Treibstoff", "live.qfuel": "Quantentreibstoff", "live.shd": "Schilde", "live.law": "Zuständigkeit", "live.obj": "Ziel",
+        "live.loco.foot": "Zu Fuß", "live.loco.eva": "EVA", "live.loco.seat": "Sitz",
+        "live.role.pilot": "Pilot", "live.role.gunner": "Schütze", "live.role.crew": "Crew",
+        "live.eta": "Ankunft", "live.left": "Rest",
+        "kind.seat": "Sitz eingenommen", "kind.dead": "Gestorben", "kind.spawn": "Erschienen", "kind.respawn": "Wiederbelebt",
         "tray_show": "Fenster öffnen", "tray_tip": "Starfix läuft im Hintergrund. Linksklick öffnet das Fenster. Rechtsklick öffnet das Menü.",
         "file_title": "Game.log wählen", "file_log": "Log", "file_all": "Alle",
         "log_ok": "Logstatus: in Ordnung", "log_missing": "Logstatus: fehlt", "log_empty": "Logstatus: leer",
@@ -890,6 +915,9 @@ class Desktop:
         self.tel_pass.bind("<FocusOut>", lambda _event: self._save())
         self.tel_btn = self._button(self.tel_row, "遥测关", self._toggle_tel)
         self.tel_btn.pack(side="left", padx=(6, 0))
+        self._tel_on = self.core.CFG.get("telemetry") == "1"
+        self.tel_flag = tk.Label(card, text="", font=FONT_FLAG, anchor="center", pady=6)
+        self.tel_flag.pack(fill="x", pady=(6, 0))
         self.tel_hint = tk.Label(card, text="", font=FONT, anchor="w", justify="left", wraplength=490)
         self.tel_hint.pack(fill="x", pady=(4, 0))
 
@@ -960,8 +988,8 @@ class Desktop:
 
         self.err = tk.Label(card, text="", font=FONT, anchor="w", justify="left", wraplength=490)
         self.live_slot = tk.Frame(shell)
-        self.live_pane = self._make_pane(self.live_slot, "live", "pane.live", (360, 140))
-        self.feed = tk.Canvas(self.live_pane._body, height=96, highlightthickness=0, bd=0)
+        self.live_pane = self._make_pane(self.live_slot, "live", "pane.live", (360, 168))
+        self.feed = tk.Canvas(self.live_pane._body, height=124, highlightthickness=0, bd=0)
         self._feed = {"place": "", "ship": "", "gear": "", "on": False}
         card.bind("<Configure>", self._fit_wrap)
 
@@ -2058,6 +2086,7 @@ class Desktop:
         self.tel_row.configure(bg=c["panel"])
         self.tel_label.configure(bg=c["panel"], fg=c["accent"])
         self.tel_hint.configure(bg=c["panel"], fg=c["muted"])
+        self._flash_tel(time.monotonic())
         self.lang_row.configure(bg=c["panel"])
         self.theme_row.configure(bg=c["panel"])
         self.actions.configure(bg=c["panel"])
@@ -2078,6 +2107,7 @@ class Desktop:
                 label.configure(bg=c["accent"], fg=c["on"])
             else:
                 label.configure(bg=c["bg"], fg=c["ink"])
+        self._flash_tel(time.monotonic())
 
     def _set_entry(self, entry, value, force):
         value = value or ""
@@ -2114,10 +2144,39 @@ class Desktop:
         else:
             text = tr(self.lang, "place_none")
         names = [item.get("name") for item in (place.get("gear") or []) if item.get("name")]
+        card = place.get("card") if isinstance(place.get("card"), dict) else {}
+        bits = []
+        for key, unit in (("hp", "%"), ("o2", "%"), ("shd", "%"), ("fuel", "%"), ("qfuel", "%")):
+            if isinstance(card.get(key), int):
+                bits.append(tr(self.lang, "live." + key) + " " + str(card[key]) + unit)
+        if isinstance(card.get("spd"), int):
+            bits.append(tr(self.lang, "live.spd") + " " + str(card["spd"]) + " m/s")
+        if isinstance(card.get("alt"), int):
+            bits.append(tr(self.lang, "live.alt") + " " + str(card["alt"]) + " m")
+        if isinstance(card.get("hdg"), int):
+            bits.append(tr(self.lang, "live.hdg") + " " + str(card["hdg"]) + "°")
+        if card.get("law"):
+            bits.append(tr(self.lang, "live.law") + " " + str(card["law"]))
+        if card.get("obj"):
+            bits.append(tr(self.lang, "live.obj") + " " + str(card["obj"]))
+        if card.get("loco"):
+            bits.append(tr(self.lang, "live.loco." + card["loco"]) if card["loco"] in ("foot", "eva", "seat") else str(card["loco"]))
+        if card.get("role"):
+            bits.append(tr(self.lang, "live.role." + card["role"]) if card["role"] in ("pilot", "gunner", "crew") else str(card["role"]))
+        if isinstance(card.get("eta"), int):
+            bits.append(tr(self.lang, "live.eta") + " " + str(card["eta"]) + " s")
+        if isinstance(card.get("left"), int):
+            left = card["left"]
+            bits.append(tr(self.lang, "live.left") + " " + (str(round(left / 1000)) + " km" if left >= 1000 else str(left) + " m"))
+        if isinstance(card.get("done"), int) and isinstance(card.get("ctot"), int):
+            bits.append(str(card["done"]) + "/" + str(card["ctot"]))
+        if card.get("warn"):
+            bits.append(str(card["warn"]))
         self._feed = {
             "place": self._shown(text),
             "ship": self._shown(place.get("ship") or ""),
             "gear": "  ·  ".join(names[:8]),
+            "vitals": "  ·  ".join(bits),
             "on": bool(state.get("running")),
         }
         self.meta.configure(text=_status_text(state, self.lang))
@@ -2129,13 +2188,11 @@ class Desktop:
             self.err.pack_forget()
         self.watch.configure(text=tr(self.lang, "watch_stop" if state.get("running") else "watch"))
         tel_on = bool(state.get("telemetryOn"))
+        self._tel_on = tel_on
         self.tel_btn.configure(text=tr(self.lang, "tel_on" if tel_on else "tel_off"))
         self.tel_btn._primary = tel_on
-        tone = self._colors()
-        if tel_on:
-            self.tel_btn.configure(bg=tone["accent"], fg=tone["on"])
-        else:
-            self.tel_btn.configure(bg=tone["bg"], fg=tone["ink"])
+        self.tel_flag.configure(text=tr(self.lang, "tel_on" if tel_on else "tel_off"))
+        self._flash_tel(time.monotonic())
         tel_key = {
             "need": "tel_need",
             "wait": "tel_wait",
@@ -2186,6 +2243,7 @@ class Desktop:
         self.log_label.configure(text=tr(self.lang, "log"))
         self.browse.configure(text=tr(self.lang, "browse"))
         self.tel_label.configure(text=tr(self.lang, "tel"))
+        self.tel_flag.configure(text=tr(self.lang, "tel_on" if self._tel_on else "tel_off"))
         self.api_label.configure(text=tr(self.lang, "api"))
         self.room_label.configure(text=tr(self.lang, "room"))
         self.lang_label.configure(text=tr(self.lang, "lang"))
@@ -2217,6 +2275,7 @@ class Desktop:
         wrap = max(180, width - 8)
         self.linked.configure(wraplength=wrap)
         self.tel_hint.configure(wraplength=wrap)
+        self.tel_flag.configure(wraplength=wrap)
         self.pair_text.configure(wraplength=wrap)
         self.err.configure(wraplength=wrap)
         hint = self.trail_pane.winfo_width() if self.trail_pane._out else width
@@ -2436,10 +2495,12 @@ class Desktop:
     def _trail_where(self, ev):
         if ev.get("destKind") == "beacon":
             return tr(self.lang, "kind.beacon")
-        if ev.get("dest"):
-            return ev["dest"]
-        if ev.get("code"):
-            return ev["code"]
+        dest = str(ev.get("dest") or "")
+        if dest and not dest.isdigit():
+            return dest
+        code = str(ev.get("code") or "")
+        if code and not code.isdigit():
+            return code
         return tr(self.lang, "kind.somewhere")
 
     def _shown(self, text):
@@ -2485,6 +2546,8 @@ class Desktop:
             return tr(self.lang, "kind.heal")
         if kind == "unseat":
             return tr(self.lang, "kind.unseat")
+        if kind in ("seat", "dead", "spawn", "respawn"):
+            return tr(self.lang, "kind." + kind)
         if kind in ("buy", "sell"):
             return tr(self.lang, "kind." + kind, item=ev.get("item") or "", qty=ev.get("qty") or 0)
         if kind == "ship":
@@ -2786,6 +2849,20 @@ class Desktop:
         self._trail_refresh()
         self.root.after(400, self._tick)
 
+    def _flash_tel(self, now):
+        if not self.tel_flag.winfo_exists():
+            return
+        c = self._colors()
+        pulse = int(now / 0.45) % 2 == 0
+        if self._tel_on:
+            bg = c["accent"] if pulse else c["bg"]
+            fg = c["on"] if pulse else c["accent"]
+        else:
+            bg = c["err"] if pulse else c["bg"]
+            fg = c["on"] if pulse else c["err"]
+        self.tel_flag.configure(text=tr(self.lang, "tel_on" if self._tel_on else "tel_off"), bg=bg, fg=fg)
+        self.tel_btn.configure(bg=bg, fg=fg)
+
     def _animate(self):
         if not self.root.winfo_exists():
             return
@@ -2806,6 +2883,7 @@ class Desktop:
             self.linked.configure(fg=c["accent"] if on else c["panel"], bg=c["panel"])
         else:
             self.linked.configure(fg=c["on"], bg=c["accent"])
+        self._flash_tel(now)
         self._draw_feed(now)
         self._trail_comet(now)
         self.root.after(32, self._animate)
@@ -2822,13 +2900,14 @@ class Desktop:
         place = feed.get("place") or ""
         ship = feed.get("ship") or ""
         gear = feed.get("gear") or ""
-        sig = (place, ship, gear, on, width, height, self.theme)
+        vitals = feed.get("vitals") or ""
+        sig = (place, ship, gear, vitals, on, width, height, self.theme)
         if sig != self._feed_sig or not self._feed_ids:
             self._feed_sig = sig
-            self._build_feed(box, c, width, height, on, place, ship, gear)
+            self._build_feed(box, c, width, height, on, place, ship, gear, vitals)
         self._move_feed(box, c, width, height, on, ship, now)
 
-    def _build_feed(self, box, c, width, height, on, place, ship, gear):
+    def _build_feed(self, box, c, width, height, on, place, ship, gear, vitals=""):
         box.delete("all")
         box.configure(bg=c["bg"])
         ids = {
@@ -2860,6 +2939,8 @@ class Desktop:
                 ids["gear"].append(box.create_text(14, 80, text=gear, anchor="w", font=FONT, fill=c["muted"]))
         elif on:
             ids["gear"].append(box.create_text(14, 80, text="· · ·", anchor="w", font=FONT, fill=c["line"]))
+        if vitals:
+            ids["vitals"] = box.create_text(14, 102, text=vitals, anchor="w", font=FONT, fill=c["ink"])
         self._feed_ids = ids
         self._feed_pulse = None
         self._feed_step = None

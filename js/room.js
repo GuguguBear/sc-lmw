@@ -552,7 +552,7 @@
       '<ul><li>'+esc(ti('home.know_1'))+'</li><li>'+esc(ti('home.know_2'))+'</li><li>'+esc(ti('home.know_3'))+'</li></ul>'+
       '<p class="st-home-links">'+
         '<a href="https://github.com/GuguguBear/sc-lmw/blob/master/companion/README.md" target="_blank" rel="noopener">'+esc(ti('starfix.src_read'))+'</a>'+
-        '<a href="https://github.com/GuguguBear/sc-lmw/releases/tag/starfix-1.0.17" target="_blank" rel="noopener">'+esc(ti('starfix.src_rel'))+'</a>'+
+        '<a href="https://github.com/GuguguBear/sc-lmw/releases/tag/starfix-1.0.18" target="_blank" rel="noopener">'+esc(ti('starfix.src_rel'))+'</a>'+
         '<a href="https://github.com/GuguguBear/sc-lmw/blob/master/companion/app.py" target="_blank" rel="noopener">'+esc(ti('starfix.src_app'))+'</a>'+
       '</p>';
   }
@@ -732,7 +732,19 @@
         '<a href="https://robertsspaceindustries.com/" target="_blank" rel="noopener">'+esc(ti('home.rsi_official'))+'</a>'+
         '<a href="https://www.robertsspaceindustries.com/enlist?referral=STAR-SYHL-2MV5" target="_blank" rel="noopener">'+esc(ti('home.rsi_invite'))+'</a>'+
         '<a href="https://support.robertsspaceindustries.com/hc/en-us/articles/360006895793-Star-Citizen-Fankit-and-Fandom-FAQ" target="_blank" rel="noopener">'+esc(ti('home.rsi_policy'))+'</a>'+
+        '<a href="https://support.robertsspaceindustries.com/hc/en-us/articles/4409491235351-Rules-of-Conduct" target="_blank" rel="noopener">'+esc(ti('home.rsi_conduct'))+'</a>'+
       '</p></section>';
+  }
+  function conductHtml(){
+    return '<section class="st-home-card st-home-conduct">'+
+      '<h2>'+esc(ti('home.conduct_h'))+'</h2>'+
+      '<p>'+esc(ti('home.conduct_rsi'))+' <a href="https://support.robertsspaceindustries.com/hc/en-us/articles/4409491235351-Rules-of-Conduct" target="_blank" rel="noopener">'+esc(ti('home.rsi_conduct'))+'</a></p>'+
+      '<p>'+esc(ti('home.conduct_1'))+'</p>'+
+      '<p>'+esc(ti('home.conduct_2'))+'</p>'+
+      '<p>'+esc(ti('home.conduct_3'))+'</p>'+
+      '<p>'+esc(ti('home.conduct_4'))+'</p>'+
+      '<p>'+esc(ti('home.conduct_5'))+'</p>'+
+    '</section>';
   }
 
   function childByClass(el, cls){
@@ -812,6 +824,7 @@
         '<header class="st-home-hero"><div class="st-home-kicker">SC LMW · '+esc(ti('home.kicker'))+'</div>'+
           '<h1>'+esc(t('title'))+'</h1><p>'+esc(ti('home.lead'))+'</p>'+(SC.fontControlHtml?SC.fontControlHtml():'')+'</header>'+
         rsiHtml()+
+        conductHtml()+
         '<section class="st-home-card" id="stHomeStarfix">'+starfixFactsHtml()+'</section>'+
         hangarHtml()+
         '<section class="st-home-card st-home-join">'+
@@ -3350,7 +3363,7 @@
         if(state) refresh();
         var gate = document.getElementById('stGate');
         if(gate && !gate.hidden) pullPublic(true);
-      }, 8000);
+      }, 2000);
       if(!window.__stAgeTick) window.__stAgeTick=setInterval(tickAges, 1000);
       if(!window.__stPlazaPoll) window.__stPlazaPoll=setInterval(function(){ if(plazaOn) pullPlaza(); }, 2000);
       if(!window.__stLinkWatch){

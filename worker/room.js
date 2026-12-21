@@ -338,6 +338,9 @@ function cleanTravel(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "";
   if (raw.mode !== "aim" && raw.mode !== "jump") return "";
   const out = { mode: raw.mode, from: clip80(raw.from), to: clip80(raw.to), to_raw: clip80(raw.to_raw) };
+  if (typeof raw.eta === "number" && Number.isInteger(raw.eta) && raw.eta >= 0 && raw.eta <= 86400) out.eta = raw.eta;
+  if (typeof raw.left === "number" && Number.isInteger(raw.left) && raw.left >= 0 && raw.left <= 1e12) out.left = raw.left;
+  if (raw.qt === "align" || raw.qt === "travel") out.qt = raw.qt;
   if (!out.to && !out.to_raw) return "";
   return JSON.stringify(out);
 }
@@ -370,6 +373,50 @@ function cleanCard(raw) {
   }
   const down = clip80(raw.down);
   if (["down", "player", "npc"].includes(down)) out.down = down;
+  const whole = (value, lo, hi) => typeof value === "number" && Number.isInteger(value) && value >= lo && value <= hi;
+  if (whole(raw.hp, 0, 100)) out.hp = raw.hp;
+  if (whole(raw.o2, 0, 100)) out.o2 = raw.o2;
+  if (whole(raw.spd, 0, 100000)) out.spd = raw.spd;
+  if (whole(raw.alt, -10000, 10000000)) out.alt = raw.alt;
+  if (whole(raw.hdg, 0, 359)) out.hdg = raw.hdg;
+  if (whole(raw.fuel, 0, 100)) out.fuel = raw.fuel;
+  if (whole(raw.qfuel, 0, 100)) out.qfuel = raw.qfuel;
+  if (whole(raw.shd, 0, 100)) out.shd = raw.shd;
+  const law = clip80(raw.law);
+  if (law) out.law = law;
+  const guns = clip80(raw.guns);
+  if (guns) out.guns = guns;
+  const objective = clip80(raw.obj);
+  if (objective) out.obj = objective;
+  const nums = {
+    hung: [0, 100], thirst: [0, 100], temp: [-50, 80], hr: [0, 300], grav: [0, 2000], press: [0, 1000],
+    intox: [0, 3], etemp: [-200, 400], rad: [0, 100000], done: [0, 99], ctot: [0, 99], until: [1, 1e15],
+    vhp: [0, 100], sf: [0, 100], sb: [0, 100], sl: [0, 100], sr: [0, 100], gf: [0, 500],
+    ralt: [-10000, 10000000], vs: [-10000, 10000], boost: [0, 100], dens: [0, 100000],
+    flare: [0, 999], noise: [0, 999], ready: [0, 64], guns_n: [0, 64], ping: [0, 5000], loss: [0, 100],
+    sfps: [1, 1000], vram: [0, 100000], vbud: [0, 100000], spool: [0, 100], cal: [0, 100],
+    eta: [0, 86400], left: [0, 1e12],
+  };
+  for (const key of Object.keys(nums)) {
+    if (whole(raw[key], nums[key][0], nums[key][1])) out[key] = raw[key];
+  }
+  const texts = {
+    loco: ["foot", "eva", "seat"], role: ["pilot", "gunner", "crew"],
+    mode: ["idle", "flight", "combat", "turret", "missile", "scan", "mine", "qnav", "refuel", "salvage"],
+    vtype: ["ship", "ground", "grav", "boat"], gear: ["up", "down", "moving"], vtol: ["up", "down", "moving"],
+    fly: ["coupled", "decoupled"], mm: ["scm", "nav", "stealth"], qt: ["off", "idle", "align", "travel", "cool"],
+    gs: ["menu", "load", "play"],
+  };
+  for (const key of Object.keys(texts)) {
+    if (texts[key].includes(raw[key])) out[key] = raw[key];
+  }
+  for (const key of ["seat", "giver", "maker", "doors", "warn", "pwr", "preset", "gmode", "shardn"]) {
+    const text = clip80(raw[key]);
+    if (text) out[key] = text;
+  }
+  for (const key of ["air", "gnd", "lights", "booston", "pause", "nv", "dead"]) {
+    if (typeof raw[key] === "boolean") out[key] = raw[key];
+  }
   if (!Object.keys(out).length) return "";
   return JSON.stringify(out);
 }

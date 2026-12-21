@@ -334,6 +334,59 @@ function pilotFacts(p){ const c=pilotCard(p), rows=[];
   else if(c.down==='npc') hot(_t('pilot.down'), _t('pilot.down.npc'));
   else if(c.down) hot(_t('pilot.down'), _t('pilot.down.yes'));
   if(c.track) rows.push([_t('pilot.track'), gamePhrase(c.track)]);
+  if(c.obj) rows.push([_t('pilot.obj'), gamePhrase(c.obj)]);
+  if(c.law) rows.push([_t('pilot.law'), gamePhrase(c.law)]);
+  const pct=function(key, label){ if(typeof c[key]!=='number') return; const text=String(c[key])+'%'; if(c[key]<=30) hot(label, text); else rows.push([label, text]); };
+  pct('hp', _t('pilot.hp'));
+  pct('o2', _t('pilot.o2'));
+  pct('shd', _t('pilot.shd'));
+  if(typeof c.spd==='number') rows.push([_t('pilot.spd'), String(c.spd)+' m/s']);
+  if(typeof c.alt==='number') rows.push([_t('pilot.alt'), String(c.alt)+' m']);
+  if(typeof c.hdg==='number') rows.push([_t('pilot.hdg'), String(c.hdg)+'°']);
+  pct('fuel', _t('pilot.fuel'));
+  pct('qfuel', _t('pilot.qfuel'));
+  if(c.guns) rows.push([_t('pilot.guns'), gamePhrase(c.guns)]);
+  const say=function(key, prefix){ if(!c[key]) return; const label=_t(prefix+c[key]); rows.push([_t(prefix.slice(0,-1)), label===prefix+c[key]?String(c[key]):label]); };
+  say('loco', 'pilot.loco.');
+  say('role', 'pilot.role.');
+  if(c.seat) rows.push([_t('pilot.seat'), gamePhrase(c.seat)]);
+  say('mode', 'pilot.mode.');
+  if(c.giver) rows.push([_t('pilot.giver'), gamePhrase(c.giver)]);
+  if(typeof c.done==='number' && typeof c.ctot==='number') rows.push([_t('pilot.prog'), c.done+' / '+c.ctot]);
+  if(typeof c.until==='number'){ const left=Math.max(0, Math.round((c.until-Date.now())/1000)); rows.push([_t('pilot.until'), left>=3600?Math.floor(left/3600)+' h':(left>=60?Math.floor(left/60)+' min':left+' s')]); }
+  say('qt', 'pilot.qt.');
+  if(typeof c.spool==='number' && c.qt==='align') rows.push([_t('pilot.spool'), c.spool+'%']);
+  if(typeof c.eta==='number') rows.push([_t('pilot.eta'), c.eta+' s']);
+  if(typeof c.left==='number') rows.push([_t('pilot.left'), c.left>=1000?Math.round(c.left/1000)+' km':c.left+' m']);
+  if(c.gnd===true) rows.push([_t('pilot.gnd'), _t('pilot.gnd.yes')]);
+  else if(c.gnd===false) rows.push([_t('pilot.gnd'), _t('pilot.gnd.no')]);
+  say('mm', 'pilot.mm.');
+  say('gear', 'pilot.gear.');
+  pct('vhp', _t('pilot.vhp'));
+  if(typeof c.sf==='number' || typeof c.sb==='number') rows.push([_t('pilot.faces'), [c.sf,c.sb,c.sl,c.sr].filter(function(n){ return typeof n==='number'; }).map(function(n){ return n+'%'; }).join(' · ')]);
+  if(typeof c.ralt==='number') rows.push([_t('pilot.ralt'), c.ralt+' m']);
+  if(typeof c.vs==='number') rows.push([_t('pilot.vs'), c.vs+' m/s']);
+  if(typeof c.gf==='number') rows.push([_t('pilot.gf'), (c.gf/10).toFixed(1)+' G']);
+  if(typeof c.boost==='number') rows.push([_t('pilot.boost'), c.boost+'%']);
+  if(typeof c.flare==='number' || typeof c.noise==='number') rows.push([_t('pilot.cm'), [typeof c.flare==='number'?_t('pilot.flare')+' '+c.flare:'', typeof c.noise==='number'?_t('pilot.noise')+' '+c.noise:''].filter(Boolean).join(' · ')]);
+  if(typeof c.ready==='number' && typeof c.guns_n==='number') rows.push([_t('pilot.ready'), c.ready+' / '+c.guns_n]);
+  if(c.warn) rows.push([_t('pilot.warn'), String(c.warn)]);
+  if(c.pwr) rows.push([_t('pilot.pwr'), String(c.pwr)]);
+  pct('hung', _t('pilot.hung'));
+  pct('thirst', _t('pilot.thirst'));
+  if(typeof c.temp==='number') rows.push([_t('pilot.temp'), c.temp+' °C']);
+  if(typeof c.hr==='number') rows.push([_t('pilot.hr'), String(c.hr)]);
+  if(typeof c.etemp==='number') rows.push([_t('pilot.etemp'), c.etemp+' °C']);
+  if(c.air===false) hot(_t('pilot.air'), _t('pilot.air.no'));
+  else if(c.air===true) rows.push([_t('pilot.air'), _t('pilot.air.yes')]);
+  if(typeof c.rad==='number' && c.rad>0) rows.push([_t('pilot.rad'), (c.rad/10).toFixed(1)]);
+  if(c.intox>0) hot(_t('pilot.intox'), String(c.intox));
+  if(c.dead) hot(_t('pilot.dead'), _t('pilot.dead.yes'));
+  say('gs', 'pilot.gs.');
+  if(c.pause) rows.push([_t('pilot.pause'), _t('pilot.pause.yes')]);
+  if(typeof c.ping==='number') rows.push([_t('pilot.ping'), c.ping+' ms']);
+  if(typeof c.loss==='number') rows.push([_t('pilot.loss'), c.loss+'%']);
+  if(typeof c.sfps==='number') rows.push([_t('pilot.sfps'), String(c.sfps)]);
   return rows; }
 function pilotContracts(p){ const names=(pilotCard(p).contracts||[]).filter(Boolean);
   if(!names.length) return '';
@@ -353,9 +406,13 @@ function placeExtra(p){ const loc=stPlayerLoc(p); if(!loc||typeof loc.x!=='numbe
   return '<p class="st-call-dist">'+esc(stCoordLine(loc))+'</p>'; }
 function travelBlurb(p){ const tr=p&&p.travel; if(!tr||!(tr.to||tr.from)) return '';
   const to=gn(tr.to||'');
-  if(tr.mode==='aim') return _t('travel.to',{to:to});
-  if(tr.from) return _t('travel.jump_from_to',{from:gn(tr.from),to:to});
-  return _t('travel.jump_to',{to:to}); }
+  let text='';
+  if(tr.mode==='aim') text=_t('travel.to',{to:to});
+  else if(tr.from) text=_t('travel.jump_from_to',{from:gn(tr.from),to:to});
+  else text=_t('travel.jump_to',{to:to});
+  if(typeof tr.eta==='number') text+=' · '+tr.eta+' s';
+  if(typeof tr.left==='number') text+=' · '+(tr.left>=1000?Math.round(tr.left/1000)+' km':tr.left+' m');
+  return text; }
 function hideLeader(){ const svg=$('stLeader'), line=$('stLeaderLn'), dot=$('stLeaderDot');
   if(line){ line.setAttribute('x1',0); line.setAttribute('y1',0); line.setAttribute('x2',0); line.setAttribute('y2',0); }
   if(dot){ dot.setAttribute('cx',-40); dot.setAttribute('cy',-40); }

@@ -1,6 +1,6 @@
 # SC LMW – Star Citizen LiveMap Wiki
 
-**Version 1.1.0** · AGPL-3.0 · Starfix 1.0.17
+**Version 1.1.0** · AGPL-3.0 · Starfix 1.0.18
 
 **English** · [Deutsch](README.de.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
@@ -51,7 +51,7 @@ Optional. The map works without it: right-click and choose "I am here".
 
 Starfix reads `Game.log` on that computer and, after you confirm, posts the place code to the room. It does not attach to the game, read memory, or upload the log. Read [companion/README.md](companion/README.md) before you run the source.
 
-Published build: [Starfix 1.0.17](https://github.com/GuguguBear/sc-lmw/releases/tag/starfix-1.0.17). The program compares `companion/VERSION` with GitHub Releases named `starfix-X.Y.Z`. Pushing `companion/**` or [.github/workflows/starfix-release.yml](.github/workflows/starfix-release.yml) to `master` builds the exe when that tag does not exist yet. [companion/write_version_info.py](companion/write_version_info.py) writes the Windows version resource from the same number.
+Published build: [Starfix 1.0.18](https://github.com/GuguguBear/sc-lmw/releases/tag/starfix-1.0.18). The program compares `companion/VERSION` with GitHub Releases named `starfix-X.Y.Z`. Pushing `companion/**` or [.github/workflows/starfix-release.yml](.github/workflows/starfix-release.yml) to `master` builds the exe when that tag does not exist yet. [companion/write_version_info.py](companion/write_version_info.py) writes the Windows version resource from the same number.
 
 On update, a window in the theme you already chose shows crates loading into a container. When the download finishes, a helper copies the new file over the one you started. `Move-Item -Force` in Windows PowerShell does not replace an existing exe, so the helper uses `System.IO.File.Copy`. If the file you launched is named like `Starfix 1.0.6.exe`, the new file is `Starfix 1.0.8.exe` and the old name is removed. A file that is just `Starfix.exe` keeps that name.
 

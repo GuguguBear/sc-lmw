@@ -744,6 +744,14 @@ def clean_travel(raw):
         return text[:80]
 
     out = {"mode": mode, "from": clip("from"), "to": clip("to"), "to_raw": clip("to_raw")}
+    eta = raw.get("eta")
+    left = raw.get("left")
+    if isinstance(eta, int) and not isinstance(eta, bool) and 0 <= eta <= 86400:
+        out["eta"] = eta
+    if isinstance(left, int) and not isinstance(left, bool) and 0 <= left <= 10**12:
+        out["left"] = left
+    if raw.get("qt") in ("align", "travel"):
+        out["qt"] = raw.get("qt")
     if not out["to"] and not out["to_raw"]:
         return ""
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
@@ -797,6 +805,59 @@ def clean_card(raw):
     down = clip(raw.get("down"))
     if down in ("down", "player", "npc"):
         out["down"] = down
+    for key, lo, hi in (
+        ("hp", 0, 100),
+        ("o2", 0, 100),
+        ("spd", 0, 100000),
+        ("alt", -10000, 10000000),
+        ("hdg", 0, 359),
+        ("fuel", 0, 100),
+        ("qfuel", 0, 100),
+        ("shd", 0, 100),
+    ):
+        num = raw.get(key)
+        if isinstance(num, int) and not isinstance(num, bool) and lo <= num <= hi:
+            out[key] = num
+    for key in ("law", "guns", "obj"):
+        text = clip(raw.get(key))
+        if text:
+            out[key] = text
+    for key, lo, hi in (
+        ("hung", 0, 100), ("thirst", 0, 100), ("temp", -50, 80), ("hr", 0, 300),
+        ("grav", 0, 2000), ("press", 0, 1000), ("intox", 0, 3), ("etemp", -200, 400),
+        ("rad", 0, 100000), ("done", 0, 99), ("ctot", 0, 99), ("until", 1, 10**15),
+        ("vhp", 0, 100), ("sf", 0, 100), ("sb", 0, 100), ("sl", 0, 100), ("sr", 0, 100),
+        ("gf", 0, 500), ("ralt", -10000, 10000000), ("vs", -10000, 10000), ("boost", 0, 100),
+        ("dens", 0, 100000), ("flare", 0, 999), ("noise", 0, 999), ("ready", 0, 64),
+        ("guns_n", 0, 64), ("ping", 0, 5000), ("loss", 0, 100), ("sfps", 1, 1000),
+        ("vram", 0, 100000), ("vbud", 0, 100000), ("spool", 0, 100), ("cal", 0, 100),
+        ("eta", 0, 86400), ("left", 0, 10**12),
+    ):
+        num = raw.get(key)
+        if isinstance(num, int) and not isinstance(num, bool) and lo <= num <= hi:
+            out[key] = num
+    enums = {
+        "loco": ("foot", "eva", "seat"),
+        "role": ("pilot", "gunner", "crew"),
+        "mode": ("idle", "flight", "combat", "turret", "missile", "scan", "mine", "qnav", "refuel", "salvage"),
+        "vtype": ("ship", "ground", "grav", "boat"),
+        "gear": ("up", "down", "moving"),
+        "vtol": ("up", "down", "moving"),
+        "fly": ("coupled", "decoupled"),
+        "mm": ("scm", "nav", "stealth"),
+        "qt": ("off", "idle", "align", "travel", "cool"),
+        "gs": ("menu", "load", "play"),
+    }
+    for key, allowed in enums.items():
+        if raw.get(key) in allowed:
+            out[key] = raw.get(key)
+    for key in ("seat", "giver", "maker", "doors", "warn", "pwr", "preset", "gmode", "shardn"):
+        text = clip(raw.get(key))
+        if text:
+            out[key] = text
+    for key in ("air", "gnd", "lights", "booston", "pause", "nv", "dead"):
+        if isinstance(raw.get(key), bool):
+            out[key] = raw.get(key)
     if not out:
         return ""
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
